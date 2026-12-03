@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Playing Time Tracker</title>
+<!-- Installable / offline (Add to Home Screen on iPad) -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Play Time">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#141d2e; --panel2:#1b2740; --border:#28354d;
+    --text:#f1f5f9; --sub:#94a3b8;
+    --court:#16a34a; --court-bg:#0f2c1c;
+    --bench:#334155; --bench-bg:#18202f;
+    --accent:#3b82f6; --danger:#ef4444; --warn:#f59e0b; --quarter:#a855f7;
+    --selected:#facc15;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  body{padding-bottom:24px;}
+  #app{max-width:1200px; margin:0 auto; padding:10px 10px 40px;}
+  h1{font-size:1.25rem; margin:8px 0 4px;}
+  h2{font-size:1rem; color:var(--sub); margin:18px 0 8px; text-transform:uppercase; letter-spacing:.04em;}
+  button{font-family:inherit; cursor:pointer; border:none; border-radius:10px; color:var(--text);
+    background:var(--panel2); padding:10px 12px; font-size:1rem;}
+  button:active{transform:scale(0.97);}
+  button:disabled{opacity:.35; cursor:default;}
+  input{font-family:inherit; font-size:1rem; padding:10px; border-radius:8px; border:1px solid var(--border);
+    background:var(--panel); color:var(--text); width:100%;}
+  .row{display:flex; gap:8px; align-items:center;}
+  .grow{flex:1;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;}
+
+  /* ---- Setup ---- */
+  .roster-row{display:flex; align-items:center; gap:10px; padding:8px 6px; border-bottom:1px solid var(--border);}
+  .roster-row:last-child{border-bottom:none;}
+  .num-badge{min-width:34px; text-align:center; font-weight:700; color:var(--sub);}
+  .roster-row .name{flex:1; font-size:1.02rem;}
+  .chip{border-radius:999px; padding:10px 14px; border:2px solid var(--border); background:var(--panel);
+    display:flex; align-items:center; gap:8px; font-size:.98rem;}
+  .chip.on{border-color:var(--court); background:var(--court-bg);}
+  .chip-grid{display:flex; flex-wrap:wrap; gap:8px;}
+  .small{font-size:.82rem; color:var(--sub);}
+  .icon-btn{background:transparent; color:var(--sub); padding:6px 10px; font-size:1.1rem;}
+  .primary{background:var(--accent); font-weight:700;}
+  .big-primary{background:var(--court); font-weight:800; font-size:1.15rem; padding:16px; width:100%; border-radius:14px;}
+
+  /* ---- Live header ---- */
+  .clock-wrap{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .period-badge{font-weight:700; color:var(--sub); font-size:.95rem;}
+  .clock{font-variant-numeric:tabular-nums; font-size:2.6rem; font-weight:800; letter-spacing:.02em; text-align:center; flex:1;}
+  .clock.paused{color:var(--warn);}
+  .clock.running{color:var(--court);}
+  .ctrl-row{display:flex; gap:8px; margin-top:8px;}
+  .ctrl-row button{flex:1; padding:14px 6px; font-size:1rem; font-weight:700;}
+  .toggle-active{background:var(--danger) !important; color:#fff !important;}
+
+  /* The single most-used control on the bench: make it unmissable. */
+  .clock-btn{width:100%; margin-top:10px; padding:26px 10px; border-radius:14px;
+    font-size:1.6rem; font-weight:800; background:var(--court); letter-spacing:.02em;}
+  .clock-btn.stop{background:var(--danger);}
+  .clock-btn:disabled{opacity:.3;}
+  .lineup-banner{margin-top:10px; border-radius:10px; padding:10px 8px; text-align:center;
+    font-weight:800; font-size:.95rem; letter-spacing:.02em;
+    color:var(--warn); background:rgba(245,158,11,.14); border:2px solid var(--warn);}
+
+  /* ---- Live shell: control rail beside the floor in landscape ---- */
+  .live-wrap{display:block;}
+  .floor{min-width:0;}
+
+  /* ---- Player tiles ---- */
+  .section-label{font-size:.8rem; color:var(--sub); text-transform:uppercase; letter-spacing:.05em; margin:14px 0 6px;}
+  .player-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px;}
+  .pcard{border-radius:12px; padding:10px; border:2px solid var(--border); text-align:left;}
+  .pcard.bench{background:var(--bench-bg); border-color:var(--border);}
+  .pcard .top{display:flex; justify-content:space-between; align-items:baseline;}
+  .pcard .pnum{color:var(--sub); font-weight:700; font-size:.85rem;}
+  .pcard .pname{font-weight:700; font-size:.98rem; margin-top:2px; line-height:1.15;}
+  .pcard .ptime{font-variant-numeric:tabular-nums; font-size:1.5rem; font-weight:800; margin-top:6px;}
+  .pcard .plabel{font-size:.72rem; color:var(--sub); text-transform:uppercase;}
+
+  /* ---- On-court tiles, side by side, with the stint bar inside ---- */
+  .court-strip{display:flex; flex-wrap:wrap; gap:8px;}
+  .court-tile{flex:1 1 calc(50% - 4px); min-width:0; text-align:left;
+    border-radius:12px; padding:10px; border:2px solid var(--court); background:var(--court-bg);}
+  .court-tile .pnum{color:var(--sub); font-weight:700; font-size:.8rem;}
+  .court-tile .pname{font-weight:700; font-size:.92rem; line-height:1.15; margin-top:1px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .court-tile .ptime{font-variant-numeric:tabular-nums; font-size:1.7rem; font-weight:800; margin-top:4px;}
+  .court-tile .plabel{font-size:.68rem; color:var(--sub); text-transform:uppercase;}
+  .bar-track{display:flex; height:18px; border-radius:6px; overflow:hidden;
+    background:rgba(255,255,255,.06); width:100%; margin-top:8px;}
+  .bar-seg{height:100%;}
+  .bar-seg.play{background:var(--court);}
+  .bar-seg.timeout{background:var(--warn);}
+  .bar-seg.quarter{background:var(--quarter);}
+  .bar-caption{margin-top:4px; font-size:.76rem;}
+
+  /* Tap feedback: the card reads as sliding between the two zones. */
+  @keyframes slideUpIn{from{transform:translateY(22px); opacity:.3;} to{transform:none; opacity:1;}}
+  @keyframes slideDownIn{from{transform:translateY(-22px); opacity:.3;} to{transform:none; opacity:1;}}
+  .just-moved-up{animation:slideUpIn .26s ease-out;}
+  .just-moved-down{animation:slideDownIn .26s ease-out;}
+
+  @media (orientation:landscape) and (min-width:820px){
+    .live-wrap{display:flex; gap:12px; align-items:flex-start;}
+    .control-rail{flex:0 0 264px;}
+    .floor{flex:1;}
+    .court-strip{flex-wrap:nowrap;}
+    .court-tile{flex:1 1 0;}
+    .setup-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start;}
+    .setup-grid .card{margin-bottom:0;}
+    .section-label:first-of-type{margin-top:0;}
+  }
+
+  /* ---- Stats table ---- */
+  table{width:100%; border-collapse:collapse; font-size:.92rem;}
+  th,td{padding:9px 6px; text-align:left; border-bottom:1px solid var(--border);}
+  th{color:var(--sub); font-weight:600; font-size:.78rem; text-transform:uppercase;}
+  td.num{font-variant-numeric:tabular-nums; font-weight:700;}
+  tr.on-court td{color:var(--court);}
+
+  /* ---- Live feed mode ---- */
+  .feed-card{border-color:var(--accent);}
+  select{font-family:inherit; font-size:1rem; padding:10px; border-radius:8px; border:1px solid var(--border);
+    background:var(--panel); color:var(--text); width:100%;}
+  .field-label{font-size:.78rem; color:var(--sub); margin:8px 0 4px;}
+  .found-game{margin-top:10px; padding:10px; border-radius:10px; background:var(--panel2); font-weight:700;}
+  .msg-err{color:var(--danger); font-size:.88rem; margin-top:8px;}
+  .msg-ok{color:var(--sub); font-size:.88rem; margin-top:8px;}
+  .scoreline{display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-top:6px;
+    font-weight:800; font-variant-numeric:tabular-nums;}
+  .scoreline .team{font-size:.8rem; color:var(--sub); font-weight:700; text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .scoreline .pts{font-size:1.6rem;}
+  .feed-pill{margin-top:10px; border-radius:10px; padding:9px 8px; text-align:center; font-weight:800; font-size:.9rem;}
+  .feed-pill.live{color:var(--court); background:rgba(22,163,74,.14); border:2px solid var(--court);}
+  .feed-pill.brk{color:#93c5fd; background:rgba(59,130,246,.14); border:2px solid var(--accent);}
+  .feed-pill.stale{color:var(--warn); background:rgba(245,158,11,.14); border:2px solid var(--warn);}
+  .feed-pill.err{color:#fff; background:rgba(239,68,68,.35); border:2px solid var(--danger);}
+  .feed-pill.final{color:var(--text); background:var(--panel2); border:2px solid var(--border);}
+  .feed-pill .sub{display:block; font-weight:600; font-size:.76rem; margin-top:2px; opacity:.9;}
+  .rail-btn{width:100%; margin-bottom:8px; padding:14px 10px; font-weight:700;}
+  .rail-btn.active{background:var(--accent);}
+  .court-tile.static, .pcard.static{cursor:default;}
+  .court-tile.static:active, .pcard.static:active{transform:none;}
+  .waiting-note{padding:18px; text-align:center; color:var(--sub); border:2px dashed var(--border); border-radius:12px; width:100%;}
+
+  /* ---- Lineups ---- */
+  .lineup-split{display:grid; grid-template-columns:1fr; gap:10px;}
+  .lu-card h2{margin-top:0;}
+  .lu-card.best h2{color:var(--court);}
+  .lu-card.worst h2{color:var(--danger);}
+  .lu-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);}
+  .lu-row:last-child{border-bottom:none;}
+  .lu-names{flex:1; font-weight:700; font-size:.98rem; line-height:1.3;}
+  .lu-min{font-variant-numeric:tabular-nums; color:var(--sub); font-weight:700; min-width:52px; text-align:right;}
+  .lu-pm{font-variant-numeric:tabular-nums; font-weight:800; font-size:1.5rem; min-width:56px; text-align:right;}
+  .pm-pos{color:var(--court);} .pm-neg{color:var(--danger);} .pm-zero{color:var(--sub);}
+  tr.current-five td{background:rgba(22,163,74,.12);}
+  .now-tag{display:inline-block; margin-left:6px; padding:1px 6px; border-radius:6px; font-size:.7rem;
+    background:var(--court); color:#fff; vertical-align:middle;}
+  @media (orientation:landscape) and (min-width:820px){
+    .lineup-split{grid-template-columns:1fr 1fr;}
+  }
+
+  .footer-link{background:none; color:var(--sub); text-decoration:underline; font-size:.85rem; padding:6px;}
+  pre.export{white-space:pre-wrap; background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:10px; font-size:.82rem; overflow-x:auto;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "bball_tracker_state_v1";
+
+  var DEFAULT_ROSTER = [
+    {number:0, name:"Kameron McGusty"},
+    {number:2, name:"Isaiah Livers"},
+    {number:6, name:"Gakuto Arai"},
+    {number:10, name:"Kanta Maeno"},
+    {number:14, name:"Takuma Sato"},
+    {number:18, name:"Kenta Morii"},
+    {number:21, name:"Maik Kotsar"},
+    {number:23, name:"Kai King"},
+    {number:27, name:"Ryan Whitaker"},
+    {number:30, name:"Koya Sudo"},
+    {number:33, name:"Narito Namizato"},
+    {number:34, name:"Kyle Richardson"}
+  ].map(function(p, i){ return {id:"p"+i, number:p.number, name:p.name}; });
+
+  function uid(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function defaultState(){
+    return { roster: DEFAULT_ROSTER.slice(), games: [], currentGame: null, view: "setup", feed: defaultFeedSettings() };
+  }
+
+  var state = loadState();
+  var historyStack = [];
+  // panel: what the floor area shows — "court", "stats" (Coach View) or "lineups".
+  var ui = { panel:"court", sortMode:"asc", showSetClock:false, lastMoved:null,
+             feedKeyInput:"", feedFound:null, feedMsg:null, feedBusy:false };
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if(!parsed.roster || !parsed.roster.length) parsed.roster = DEFAULT_ROSTER.slice();
+      if(!parsed.view) parsed.view = parsed.currentGame && !parsed.currentGame.finished ? "live" : "setup";
+      if(parsed.currentGame && parsed.currentGame.finished) parsed.view = "summary";
+      if(!parsed.feed) parsed.feed = defaultFeedSettings();
+      return parsed;
+    }catch(e){ return defaultState(); }
+  }
+  // Storage can be unavailable (file preview panes, private browsing, some
+  // file:// contexts). Never let a failed save block the live UI.
+  var storageOk = true;
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageOk = true;
+    }catch(e){ storageOk = false; }
+  }
+
+  function pushHistory(){
+    if(!state.currentGame) return;
+    historyStack.push(JSON.parse(JSON.stringify(state.currentGame)));
+    if(historyStack.length > 40) historyStack.shift();
+  }
+  function undo(){
+    if(!historyStack.length) return;
+    state.currentGame = historyStack.pop();
+    // Ticking is wall-clock based, so a restored (stale) lastTickAt would
+    // make the clock jump forward by however long the decision took.
+    if(state.currentGame.running) state.currentGame.lastTickAt = Date.now();
+    saveState(); render();
+  }
+
+  function getPlayer(id){
+    // Feed games carry their own roster (straight from the league's box score).
+    var gr = state.currentGame && state.currentGame.roster;
+    if(gr){ for(var j=0;j<gr.length;j++){ if(gr[j].id===id) return gr[j]; } }
+    for(var i=0;i<state.roster.length;i++){ if(state.roster[i].id===id) return state.roster[i]; }
+    return {id:id, number:"?", name:"Unknown"};
+  }
+
+  function formatMMSS(totalSeconds){
+    totalSeconds = Math.max(0, Math.round(totalSeconds));
+    var m = Math.floor(totalSeconds/60), s = totalSeconds%60;
+    return m + ":" + (s<10?"0":"") + s;
+  }
+
+  // ---------- Game clock helpers ----------
+  function periodEndElapsed(g){ return g.periodStartElapsed + g.settings.quarterLengthSec; }
+  function remainingSec(g){ return Math.max(0, periodEndElapsed(g) - g.elapsedGameSec); }
+
+  // Splits a stint into alternating play/break segments using each break's
+  // atElapsed (the elapsedGameSec value at the moment it was logged) to place
+  // it within the stint's [start, end] window on the game-clock timeline.
+  function computeStintSegments(g, stint){
+    var endElapsed = stint.end==null ? g.elapsedGameSec : stint.end;
+    var relevant = g.breaks.filter(function(b){
+      // A break only counts for a player who was already on the floor when it
+      // started. Same-second boundaries mean a sub happened during that break:
+      //  - atElapsed == stint.start  -> player entered during the break (came
+      //    from the bench, already rested) -> does not count for him.
+      //  - atElapsed == stint.end    -> player left during the break -> does
+      //    not count for him. An open stint (still on the floor) does count.
+      if(b.atElapsed==null || b.atElapsed <= stint.start) return false;
+      return stint.end==null ? b.atElapsed <= endElapsed : b.atElapsed < endElapsed;
+    }).sort(function(a,b){ return a.atElapsed - b.atElapsed; });
+    var segments = [];
+    var cursor = stint.start;
+    relevant.forEach(function(b){
+      var playDur = b.atElapsed - cursor;
+      if(playDur > 0) segments.push({type:"play", sec: playDur});
+      var breakEnd = b.endedAt==null ? Date.now() : b.endedAt;
+      var breakDur = Math.max(0, (breakEnd - b.startedAt) / 1000);
+      segments.push({type:b.type, sec: breakDur});
+      cursor = b.atElapsed;
+    });
+    var finalPlay = endElapsed - cursor;
+    if(finalPlay > 0) segments.push({type:"play", sec: finalPlay});
+    if(segments.length===0) segments.push({type:"play", sec:0});
+    return segments;
+  }
+
+  function aggregateSegments(segments){
+    var play=0, brk=0;
+    segments.forEach(function(s){ if(s.type==="play") play+=s.sec; else brk+=s.sec; });
+    return {play:play, brk:brk};
+  }
+
+  function computeStats(g){
+    var ids = g.onCourt.concat(g.bench);
+    return ids.map(function(pid){
+      var stints = g.stints.filter(function(s){ return s.playerId===pid; });
+      var totalSec = 0, currentStintSec = 0, longest = 0, breakSec = 0;
+      stints.forEach(function(s){
+        var end = (s.end==null) ? g.elapsedGameSec : s.end;
+        var dur = Math.max(0, end - s.start);
+        totalSec += dur;
+        if(dur > longest) longest = dur;
+        if(s.end==null){
+          currentStintSec = Math.max(0, g.elapsedGameSec - s.start);
+          // TO/Break is a current-stint metric only: it resets when the
+          // player goes to the bench, so only the open stint contributes.
+          computeStintSegments(g, s).forEach(function(seg){
+            if(seg.type !== "play") breakSec += seg.sec;
+          });
+        }
+      });
+      return {
+        playerId: pid, totalSec: totalSec, currentStintSec: currentStintSec,
+        stintCount: stints.length, longestSec: longest, breakSec: breakSec,
+        onCourt: g.onCourt.indexOf(pid) !== -1
+      };
+    });
+  }
+
+  // =====================================================================
+  // Live B.LEAGUE feed
+  // ---------------------------------------------------------------------
+  // The league publishes a snapshot of the whole game so far roughly once a
+  // minute. Each snapshot is rebuilt from scratch into the same game shape
+  // the manual tracker uses, so the tiles, bars and Coach View work as-is,
+  // and any correction the scorer's table makes fixes itself next time.
+  // =====================================================================
+  var CLUBS = [
+    ["694","Yokohama B-Corsairs","横浜BC"], ["701","Ryukyu Golden Kings","琉球"],
+    ["704","Chiba Jets","千葉J"], ["706","Alvark Tokyo","A東京"], ["703","Utsunomiya Brex","宇都宮"],
+    ["727","Kawasaki Brave Thunders","川崎"], ["726","SR Tokyo (Sunrockers)","東京SR"],
+    ["2486","Altiri Chiba","A千葉"], ["712","Ibaraki Robots","茨城"], ["713","Gunma Crane Thunders","群馬"],
+    ["702","Levanga Hokkaido","北海道"], ["692","Sendai 89ERS","仙台"], ["693","Akita Northern Happinets","秋田"],
+    ["696","Toyama Grouses","富山"], ["716","Shinshu Brave Warriors","信州"], ["697","San-en NeoPhoenix","三遠"],
+    ["728","SeaHorses Mikawa","三河"], ["729","Nagoya Diamond Dolphins","名古屋D"], ["698","Shiga Lakes","滋賀"],
+    ["699","Kyoto Hannaryz","京都"], ["700","Osaka Evessa","大阪"], ["718","Kobe Storks","神戸"],
+    ["720","Shimane Susanoo Magic","島根"], ["721","Hiroshima Dragonflies","広島"], ["1638","Saga Ballooners","佐賀"],
+    ["2488","Nagasaki Velca","長崎"]
+  ];
+  function clubName(id){ for(var i=0;i<CLUBS.length;i++){ if(CLUBS[i][0]===String(id)) return CLUBS[i][1]; } return "Club " + id; }
+  function knownClub(id){ for(var i=0;i<CLUBS.length;i++){ if(CLUBS[i][0]===String(id)) return CLUBS[i][1]; } return ""; }
+  function clubNameFromJp(jp){ for(var i=0;i<CLUBS.length;i++){ if(CLUBS[i][2]===jp) return CLUBS[i][1]; } return jp; }
+
+  function defaultFeedSettings(){ return { relayUrl:"", teamId:"694" }; }
+
+  // Play-by-play action codes used by the league's feed.
+  var EV = { GAME_START:80, GAME_END:81, PERIOD_START:82, PERIOD_END:83,
+             CLOCK_START:84, CLOCK_STOP:85, PLAYER_IN:86, PLAYER_OUT:87, TIMEOUT:88 };
+
+  // Game-clock seconds elapsed at the start of a period. Quarters are 10
+  // minutes; overtime periods (5, 6, ...) are 5 minutes.
+  function periodBase(per){ return per <= 4 ? (per-1)*600 : 2400 + (per-5)*300; }
+  function periodLen(per){ return per <= 4 ? 600 : 300; }
+  function periodLabel(per){ return per <= 4 ? "Q" + per : "OT" + (per-4); }
+  function parseRestTime(rt){
+    var m = /^(\d+):(\d+)/.exec(rt || "");
+    return m ? (+m[1])*60 + (+m[2]) : null;
+  }
+  // Feed timestamps ("2026-11-16 10:40:48") are UTC.
+  function feedTimestamp(s){
+    if(!s) return null;
+    var t = Date.parse(String(s).replace(" ", "T") + "Z");
+    return isNaN(t) ? null : t;
+  }
+  function titleCase(s){
+    return String(s || "").toLowerCase().replace(/(^|[\s\-])([a-z])/g, function(_, a, b){ return a + b.toUpperCase(); });
+  }
+
+  function buildGameFromFeed(data, teamId){
+    var G = data.Game || {};
+    teamId = String(teamId);
+    var side = String(G.HomeTeamID) === teamId ? "Home" : (String(G.AwayTeamID) === teamId ? "Away" : null);
+    if(!side) return { error: clubName(teamId) + " isn't playing in this game (" +
+      titleCase(G.HomeTeamNameE) + " vs " + titleCase(G.AwayTeamNameE) + ")." };
+    var opp = side === "Home" ? "Away" : "Home";
+
+    var roster = [], known = {};
+    function addPlayer(pid, no, nameE, nameJ){
+      if(!pid || known[pid]) return;
+      known[pid] = true;
+      roster.push({ id:"f" + pid, number: (no==null || no==="") ? "?" : String(no), name: nameE || nameJ || ("#" + no) });
+    }
+    (data[side + "Boxscores"] || []).forEach(function(b){
+      if(b.PlayerID) addPlayer(b.PlayerID, b.PlayerNo, b.PlayerNameE, b.PlayerNameJ);
+    });
+
+    var g = {
+      mode:"feed", feedTeamId: teamId,
+      settings:{ quarterLengthSec:600, numQuarters:4 },
+      period:1, periodStartElapsed:0, elapsedGameSec:0, running:false,
+      onCourt:[], bench:[], stints:[], breaks:[], activeBreak:null, finished:false,
+      roster: roster, lineups:{}, gameOver:false, clockText:"10:00", hasPlays:false,
+      teams:{ us: knownClub(teamId) || titleCase(G[side + "TeamNameE"]),
+              them: knownClub(G[opp + "TeamID"]) || titleCase(G[opp + "TeamNameE"]),
+              usShort: G[side + "TeamShortNameE"] || "", themShort: G[opp + "TeamShortNameE"] || "" },
+      score:{ us: G[side + "TeamScore"] || 0, them: G[opp + "TeamScore"] || 0 },
+      gameDateTime: G.GameDateTime || null
+    };
+
+    var events = (data.PlayByPlays || []).slice().sort(function(a, b){ return a.No - b.No; });
+    var tm = 0;            // game clock, never allowed to run backwards
+    var margin = 0;        // our score minus theirs
+    var on = [];           // our five (feed player ids, "f" + PlayerID)
+    var openStint = {};
+    var pendingBreak = null;
+    var running = false;
+
+    events.forEach(function(e){
+      var rest = parseRestTime(e.RestTime);
+      if(rest == null || !e.Period) return;
+      g.hasPlays = true;
+      var t = periodBase(e.Period) + periodLen(e.Period) - rest;
+      var dt = Math.max(0, t - tm);
+      var key = on.length ? on.slice().sort().join(",") : null;
+      var L = null;
+      if(key){
+        L = g.lineups[key] || (g.lineups[key] = { ids: on.slice().sort(), sec:0, pm:0 });
+        L.sec += dt;
+      }
+      tm = Math.max(tm, t);
+      g.period = e.Period;
+      g.clockText = e.RestTime;
+
+      // Points go to the five that was on the floor when they were scored.
+      if(e.Score){
+        var sc = String(e.Score).split("-");
+        var h = parseInt(sc[0], 10), a = parseInt(sc[1], 10);
+        if(!isNaN(h) && !isNaN(a)){
+          var m = side === "Home" ? h - a : a - h;
+          if(L) L.pm += m - margin;
+          margin = m;
+          g.score = { us: side === "Home" ? h : a, them: side === "Home" ? a : h };
+        }
+      }
+
+      var ours = String(e.TeamID) === teamId;
+      var code = e.ActionCD1;
+      if(code === EV.PLAYER_IN && ours && e.PlayerID1){
+        var pin = "f" + e.PlayerID1;
+        addPlayer(e.PlayerID1, e.PlayerNo1, "", e.PlayerNameJ1);
+        if(on.indexOf(pin) === -1){
+          on.push(pin);
+          var st = { id:"st" + e.No, playerId:pin, start:tm, end:null };
+          g.stints.push(st);
+          openStint[pin] = st;
+        }
+      } else if(code === EV.PLAYER_OUT && ours && e.PlayerID1){
+        var pout = "f" + e.PlayerID1;
+        var idx = on.indexOf(pout);
+        if(idx !== -1){
+          on.splice(idx, 1);
+          if(openStint[pout]){ openStint[pout].end = tm; delete openStint[pout]; }
+        }
+      } else if(code === EV.TIMEOUT){
+        closeBreak(e);
+        pendingBreak = { id:"to" + e.No, type:"timeout", period:e.Period,
+          startedAt: feedTimestamp(e.RecordDateTime) || Date.now(), endedAt:null, atElapsed:tm,
+          calledBy: e.TeamID == null ? "official" : (ours ? "us" : "them") };
+        g.breaks.push(pendingBreak);
+        running = false;
+      } else if(code === EV.PERIOD_END){
+        closeBreak(e);
+        pendingBreak = { id:"q" + e.No, type:"quarter", period:e.Period,
+          startedAt: feedTimestamp(e.RecordDateTime) || Date.now(), endedAt:null, atElapsed:tm };
+        g.breaks.push(pendingBreak);
+        running = false;
+      } else if(code === EV.PERIOD_START || code === EV.CLOCK_START){
+        closeBreak(e);
+        if(code === EV.CLOCK_START) running = true;
+      } else if(code === EV.CLOCK_STOP){
+        running = false;
+      } else if(code === EV.GAME_END){
+        // No break after the final buzzer.
+        if(pendingBreak && pendingBreak.type === "quarter"){
+          g.breaks = g.breaks.filter(function(b){ return b !== pendingBreak; });
+          pendingBreak = null;
+        }
+        g.gameOver = true;
+        running = false;
+      }
+    });
+
+    function closeBreak(e){
+      if(!pendingBreak) return;
+      var t = feedTimestamp(e.RecordDateTime);
+      pendingBreak.endedAt = (t != null && t >= pendingBreak.startedAt) ? t : pendingBreak.startedAt;
+      pendingBreak = null;
+    }
+
+    if(G.GameEndedFlg === true) g.gameOver = true;
+    roster.sort(function(a, b){ return (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0); });
+    g.elapsedGameSec = tm;
+    g.periodStartElapsed = periodBase(g.period);
+    g.settings.numQuarters = Math.max(4, g.period);
+    g.onCourt = on;
+    g.bench = roster.map(function(p){ return p.id; }).filter(function(id){ return on.indexOf(id) === -1; });
+    g.activeBreak = pendingBreak ? pendingBreak.id : null;
+    g.running = running && !pendingBreak && !g.gameOver;
+    g.recordFixed = G.RecordFixedFlg === true;
+    return g;
+  }
+
+  // Lineups with time or points, best/worst by plus-minus. Ties go to the
+  // lineup that has played more. With fewer than six lineups the lists split
+  // them instead of showing the same five twice.
+  function rankLineups(g){
+    var all = Object.keys(g.lineups || {}).map(function(k){
+      var L = g.lineups[k]; return { key:k, ids:L.ids, sec:L.sec, pm:L.pm };
+    }).filter(function(L){ return L.ids.length === 5 && (L.sec > 0 || L.pm !== 0); });
+    var byMinutes = all.slice().sort(function(a, b){ return b.sec - a.sec || b.pm - a.pm; });
+    var byBest = all.slice().sort(function(a, b){ return b.pm - a.pm || b.sec - a.sec; });
+    var nBest = Math.min(3, Math.ceil(all.length / 2));
+    var best = byBest.slice(0, nBest);
+    var rest = byBest.slice(nBest).sort(function(a, b){ return a.pm - b.pm || b.sec - a.sec; });
+    var worst = rest.slice(0, Math.min(3, rest.length));
+    return { all: byMinutes, best: best, worst: worst };
+  }
+
+  // ---------- Feed polling ----------
+  var FEED_POLL_MS = 15000;
+  var FEED_STALE_SEC = 150;     // no new snapshot for this long during play = stale
+  var feedPolling = false;
+
+  function relayBase(){
+    var u = String((state.feed && state.feed.relayUrl) || "").trim().replace(/\/+$/, "");
+    if(u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+    return u;
+  }
+  function parseGameKey(text){
+    var s = String(text || "").trim();
+    var m = /ScheduleKey=(\d+)/i.exec(s) || /^(\d{5,8})$/.exec(s);
+    return m ? m[1] : null;
+  }
+  function fetchJson(url, timeoutMs){
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs || 12000) : null;
+    return fetch(url, { cache:"no-store", signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+      return r.text().then(function(txt){
+        var body = null;
+        try{ body = JSON.parse(txt); }catch(e){}
+        if(!r.ok) throw new Error((body && body.error) || ("relay answered " + r.status));
+        if(!body) throw new Error("relay sent something that isn't game data");
+        return { body: body, feedId: r.headers.get("X-Feed-Id") };
+      });
+    }).catch(function(e){
+      if(e && e.name === "AbortError") throw new Error("no answer from the relay (timed out)");
+      if(e && /Failed to fetch|Load failed|NetworkError/i.test(e.message)) throw new Error("can't reach the relay (no internet?)");
+      throw e;
+    }).finally(function(){ if(timer) clearTimeout(timer); });
+  }
+
+  function pollFeed(force){
+    var g = state.currentGame;
+    if(!g || g.mode !== "feed" || feedPolling) return;
+    if(!force && (state.view !== "live" || (g.feed.final))) return;
+    var base = relayBase();
+    if(!base){ g.feed.error = "no relay address set"; render(); return; }
+    feedPolling = true;
+    var url = base + "/feed?key=" + encodeURIComponent(g.feed.key) +
+      (g.feed.lastId && !force ? "&since=" + encodeURIComponent(g.feed.lastId) : "");
+    fetchJson(url, 15000).then(function(res){
+      if(state.currentGame !== g) return;
+      var f = g.feed, d = res.body;
+      f.lastOkAt = Date.now();
+      f.error = null;
+      if(d.waiting){ f.waiting = true; return; }
+      if(d.unchanged) return;
+      if(d.error){ f.error = d.error; return; }
+      if(!d.Game){ f.error = "relay sent something that isn't game data"; return; }
+      var built = buildGameFromFeed(d, g.feedTeamId);
+      if(built.error){ f.error = built.error; return; }
+      f.waiting = false;
+      var newId = res.feedId || String(Date.now());
+      if(newId !== f.lastId){ f.lastId = newId; f.lastChangeAt = Date.now(); }
+      f.final = built.gameOver && built.recordFixed;
+      built.feed = f;
+      built.finished = g.finished;
+      state.currentGame = built;
+    }).catch(function(e){
+      if(state.currentGame !== g) return;
+      g.feed.error = (e && e.message) || "relay error";
+      g.feed.lastErrAt = Date.now();
+    }).then(function(){
+      feedPolling = false;
+      saveState();
+      if(state.view === "live" || state.view === "summary") render();
+    });
+  }
+  setInterval(function(){ pollFeed(false); }, FEED_POLL_MS);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) pollFeed(false); });
+
+  function startFeedGame(key, teamId){
+    state.currentGame = {
+      mode:"feed", feedTeamId:String(teamId),
+      feed:{ key:String(key), lastId:null, lastOkAt:null, lastChangeAt:null, error:null, waiting:false, final:false },
+      settings:{ quarterLengthSec:600, numQuarters:4 },
+      period:1, periodStartElapsed:0, elapsedGameSec:0, running:false,
+      onCourt:[], bench:[], stints:[], breaks:[], activeBreak:null, finished:false,
+      roster:[], lineups:{}, gameOver:false, clockText:"10:00", hasPlays:false,
+      teams:{ us: clubName(teamId), them:"", usShort:"", themShort:"" }, score:{ us:0, them:0 }
+    };
+    // Until the league's data arrives, name the opponent from the schedule lookup.
+    var fnd = ui.feedFound;
+    if(fnd && fnd.key === String(key)){
+      state.currentGame.teams.them = fnd.home === clubName(teamId) ? fnd.away : fnd.home;
+    }
+    state.view = "live";
+    historyStack = [];
+    ui.panel = "court";
+    saveState();
+    pollFeed(true);
+  }
+
+  function findNextGame(){
+    var base = relayBase();
+    if(!base){ ui.feedMsg = { err:true, text:"Enter your relay address first." }; render(); return; }
+    ui.feedBusy = true; ui.feedMsg = { err:false, text:"Looking up the schedule…" }; ui.feedFound = null; render();
+    fetchJson(base + "/next?team=" + encodeURIComponent(state.feed.teamId), 20000).then(function(res){
+      var d = res.body;
+      if(!d.key) throw new Error(d.error || "no game found");
+      ui.feedFound = { key:d.key, date:d.date, time:d.time,
+        home: clubNameFromJp(d.home), away: clubNameFromJp(d.away) };
+      ui.feedKeyInput = d.key;
+      ui.feedMsg = null;
+    }).catch(function(e){
+      ui.feedMsg = { err:true, text:"Couldn't find the next game: " + e.message + ". You can paste the game link instead." };
+    }).then(function(){ ui.feedBusy = false; render(); });
+  }
+
+  function agoText(ms){
+    var s = Math.max(0, Math.round(ms / 1000));
+    return s < 60 ? s + "s" : formatMMSS(s);
+  }
+
+  // One line telling the bench whether the screen can be trusted right now.
+  function feedStatus(g){
+    var f = g.feed || {}, now = Date.now();
+    if(f.error && (!f.lastOkAt || (f.lastErrAt || now) > f.lastOkAt)){
+      return { cls:"err", text:"FEED PROBLEM", sub: f.error + (f.lastChangeAt ? " · last update " + agoText(now - f.lastChangeAt) + " ago" : "") };
+    }
+    if(!f.lastOkAt) return { cls:"brk", text:"CONNECTING…", sub:"Asking the relay for game " + f.key };
+    if(f.waiting || !g.hasPlays) return { cls:"brk", text:"WAITING FOR TIP-OFF", sub:"The league hasn't started this game's feed yet" };
+    if(g.gameOver) return { cls:"final", text: f.final ? "FINAL" : "FINAL (unofficial)", sub:"Updated " + agoText(now - f.lastChangeAt) + " ago" };
+    var since = now - (f.lastChangeAt || now);
+    if(g.activeBreak){
+      var b = g.breaks.find(function(x){ return x.id === g.activeBreak; });
+      // b.period is the period that just ended (2 = halftime, 4+ = before overtime).
+      var label = b && b.type === "quarter" ? (b.period === 2 ? "HALFTIME" : (b.period >= 4 ? "BEFORE OVERTIME" : "BETWEEN QUARTERS")) : "TIMEOUT";
+      return { cls:"brk", text:label, sub:"Last update " + agoText(since) + " ago" };
+    }
+    if(since > FEED_STALE_SEC * 1000) return { cls:"stale", text:"FEED STALE", sub:"No new plays for " + agoText(since) + " — numbers may be behind" };
+    return { cls:"live", text:"LIVE", sub:"Updated " + agoText(since) + " ago · league feed runs ~1 min behind" };
+  }
+
+  // ---------- Mutating actions ----------
+  function startGame(startingFiveIds, quarterLengthSec, numQuarters){
+    var bench = state.roster.map(function(p){return p.id;}).filter(function(id){ return startingFiveIds.indexOf(id)===-1; });
+    var g = {
+      settings:{ quarterLengthSec: quarterLengthSec, numQuarters: numQuarters },
+      period:1, periodStartElapsed:0, elapsedGameSec:0, running:false,
+      onCourt: startingFiveIds.slice(), bench: bench,
+      stints: startingFiveIds.map(function(id){ return {id:uid("st"), playerId:id, start:0, end:null}; }),
+      breaks: [], activeBreak:null, finished:false
+    };
+    state.currentGame = g;
+    state.view = "live";
+    historyStack = [];
+    ui.panel="court"; ui.showSetClock=false; ui.lastMoved=null;
+    saveState();
+  }
+
+  // The clock may only run with exactly five on the floor. Moving anyone
+  // in or out stops it immediately; it can't be restarted until the lineup
+  // is whole again. Because the clock is stopped for the whole gap,
+  // elapsedGameSec doesn't move, so the outgoing player's stint closes and
+  // the incoming player's opens at the very same value — no lost seconds.
+  function lineupOk(g){ return g.onCourt.length === 5; }
+  function enforceLineupGate(g){ if(!lineupOk(g)) g.running = false; }
+
+  function movePlayerOut(pid){
+    var g = state.currentGame;
+    if(g.onCourt.indexOf(pid) === -1) return;
+    pushHistory();
+    var openStint = g.stints.slice().reverse().find(function(s){ return s.playerId===pid && s.end==null; });
+    if(openStint) openStint.end = g.elapsedGameSec;
+    g.onCourt = g.onCourt.filter(function(id){ return id!==pid; });
+    g.bench = g.bench.concat([pid]);
+    enforceLineupGate(g);
+    ui.lastMoved = {id:pid, dir:"down"};
+    saveState();
+  }
+
+  function movePlayerIn(pid){
+    var g = state.currentGame;
+    if(g.bench.indexOf(pid) === -1) return;
+    pushHistory();
+    g.bench = g.bench.filter(function(id){ return id!==pid; });
+    g.onCourt = g.onCourt.concat([pid]);
+    g.stints.push({id:uid("st"), playerId:pid, start:g.elapsedGameSec, end:null});
+    enforceLineupGate(g);
+    ui.lastMoved = {id:pid, dir:"up"};
+    saveState();
+  }
+
+  function toggleClock(){
+    var g = state.currentGame; if(!g || g.activeBreak) return;
+    // Pause always works; starting requires a full lineup.
+    if(!g.running && !lineupOk(g)) return;
+    g.running = !g.running;
+    if(g.running) g.lastTickAt = Date.now();
+    saveState();
+  }
+
+  function setClockRemaining(remainingSecEntered){
+    pushHistory();
+    var g = state.currentGame;
+    var target = periodEndElapsed(g) - remainingSecEntered;
+    g.elapsedGameSec = Math.min(periodEndElapsed(g), Math.max(g.periodStartElapsed, target));
+    saveState();
+  }
+
+  function startQuarterBreak(g){
+    g.running = false;
+    var br = {id:uid("brk"), type:"quarter", period:g.period, startedAt:Date.now(), endedAt:null, atElapsed:g.elapsedGameSec};
+    g.breaks.push(br);
+    g.activeBreak = br.id;
+  }
+
+  function toggleTimeout(){
+    pushHistory();
+    var g = state.currentGame;
+    if(!g.activeBreak){
+      g.running = false;
+      var br = {id:uid("brk"), type:"timeout", period:g.period, startedAt:Date.now(), endedAt:null, atElapsed:g.elapsedGameSec};
+      g.breaks.push(br);
+      g.activeBreak = br.id;
+    } else {
+      var active = g.breaks.find(function(b){ return b.id===g.activeBreak; });
+      if(active && active.type==="timeout"){ active.endedAt = Date.now(); g.activeBreak = null; }
+    }
+    saveState();
+  }
+
+  function endQuarterTapped(){
+    var g = state.currentGame;
+    if(g.activeBreak) return;
+    pushHistory();
+    startQuarterBreak(g);
+    saveState();
+  }
+
+  function startNextQuarterTapped(){
+    var g = state.currentGame;
+    var active = g.breaks.find(function(b){ return b.id===g.activeBreak; });
+    if(!active || active.type!=="quarter") return;
+    pushHistory();
+    active.endedAt = Date.now();
+    g.activeBreak = null;
+    g.period += 1;
+    g.periodStartElapsed = g.elapsedGameSec;
+    saveState();
+  }
+
+  function finishGame(){
+    var g = state.currentGame;
+    pushHistory();
+    if(g.activeBreak){
+      var active = g.breaks.find(function(b){ return b.id===g.activeBreak; });
+      if(active) active.endedAt = Date.now();
+      g.activeBreak = null;
+    }
+    g.running = false;
+    g.finished = true;
+    state.view = "summary";
+    saveState();
+  }
+
+  function resumeGame(){
+    state.currentGame.finished = false;
+    state.view = "live";
+    saveState();
+  }
+
+  function saveAndNewGame(){
+    state.games.push(state.currentGame);
+    state.currentGame = null;
+    state.view = "setup";
+    historyStack = [];
+    saveState();
+  }
+
+  // Wall-clock based ticking: advance by however many whole seconds have
+  // actually passed since the last tick, so the clock catches up correctly
+  // if the browser throttled or suspended timers (screen lock, app switch,
+  // hidden tab) instead of silently falling behind.
+  function tick(){
+    var g = state.currentGame;
+    // Feed games take their clock from the league's play-by-play only.
+    if(g && g.mode !== "feed" && g.running && !g.finished){
+      var now = Date.now();
+      if(!g.lastTickAt) g.lastTickAt = now;
+      var deltaSec = Math.floor((now - g.lastTickAt) / 1000);
+      if(deltaSec >= 1){
+        g.elapsedGameSec += deltaSec;
+        g.lastTickAt += deltaSec * 1000;
+        if(g.elapsedGameSec >= periodEndElapsed(g)){
+          g.elapsedGameSec = periodEndElapsed(g);
+          startQuarterBreak(g);
+        }
+        saveState();
+      }
+    }
+    // Don't wipe the "Set exact time" inputs while the operator is typing.
+    if(state.view === "live" && !ui.showSetClock) render();
+  }
+  setInterval(tick, 500);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) tick(); });
+
+  // ---------- Export ----------
+  function generateExportText(g){
+    var stats = computeStats(g).map(function(s){ return Object.assign({}, s, {player:getPlayer(s.playerId)}); });
+    stats.sort(function(a,b){ return b.totalSec - a.totalSec; });
+    var lines = [];
+    lines.push("Playing Time Summary — " + new Date().toLocaleDateString());
+    if(g.mode === "feed"){
+      lines.push(g.teams.us + " " + g.score.us + " – " + g.score.them + " " + g.teams.them +
+        (g.gameOver ? " (final)" : " (through " + periodLabel(g.period) + " " + g.clockText + ")"));
+    } else {
+      lines.push("Through Q" + g.period + " of " + g.settings.numQuarters + " (" + (g.settings.quarterLengthSec/60) + " min quarters)");
+    }
+    lines.push("");
+    stats.forEach(function(s){
+      lines.push("#" + s.player.number + " " + s.player.name + " — " + formatMMSS(s.totalSec) +
+        " played, longest stint " + formatMMSS(s.longestSec) + ", " + s.stintCount + " stint(s)");
+    });
+    if(g.mode === "feed"){
+      var r = rankLineups(g);
+      var plain = function(L){
+        return L.ids.map(getPlayer).sort(function(a, b){ return (parseInt(a.number,10)||0) - (parseInt(b.number,10)||0); })
+          .map(function(p){ return "#" + p.number + " " + lastName(p.name); }).join(", ") +
+          " — " + formatMMSS(L.sec) + ", " + (L.pm > 0 ? "+" : "") + L.pm;
+      };
+      lines.push("");
+      lines.push("Best lineups by +/-:");  r.best.forEach(function(L){ lines.push("  " + plain(L)); });
+      lines.push("Worst lineups by +/-:"); r.worst.forEach(function(L){ lines.push("  " + plain(L)); });
+      lines.push("");
+      lines.push("All lineups (most minutes first):");
+      r.all.forEach(function(L){ lines.push("  " + plain(L)); });
+    }
+    return lines.join("\n");
+  }
+
+  // ---------- Rendering ----------
+  var app = document.getElementById("app");
+
+  function render(){
+    if(state.view === "setup") app.innerHTML = renderSetup();
+    else if(state.view === "live" && state.currentGame) app.innerHTML = state.currentGame.mode === "feed" ? renderLiveFeed() : renderLive();
+    else if(state.view === "summary" && state.currentGame) app.innerHTML = renderSummary();
+    else { state.view = "setup"; app.innerHTML = renderSetup(); }
+  }
+
+  function renderSetup(){
+    var selected = (window.__pendingFive || []);
+    var rosterRows = state.roster.map(function(p){
+      return '<div class="roster-row">' +
+        '<div class="num-badge">#' + p.number + '</div>' +
+        '<div class="name">' + escapeHtml(p.name) + '</div>' +
+        '<button class="icon-btn" data-action="edit-player" data-id="' + p.id + '">✎</button>' +
+        '<button class="icon-btn" data-action="remove-player" data-id="' + p.id + '">✕</button>' +
+        '</div>';
+    }).join("");
+
+    var chips = state.roster.map(function(p){
+      var on = selected.indexOf(p.id) !== -1;
+      return '<button class="chip ' + (on?"on":"") + '" data-action="toggle-starter" data-id="' + p.id + '">' +
+        '#' + p.number + ' ' + escapeHtml(p.name.split(" ")[0]) + '</button>';
+    }).join("");
+
+    var canStart = selected.length === 5;
+
+    return '' +
+      '<h1>🏀 Playing Time Tracker</h1>' +
+      renderFeedSetup() +
+      '<h2>Manual game (tap to track)</h2>' +
+      '<div class="setup-grid">' +
+      '<div class="card">' +
+        '<h2 style="margin-top:0">Roster</h2>' +
+        rosterRows +
+        '<div class="row" style="margin-top:10px">' +
+          '<input id="newNum" type="number" placeholder="#" style="width:70px">' +
+          '<input id="newName" type="text" placeholder="Player name" class="grow">' +
+          '<button class="primary" data-action="add-player">Add</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 style="margin-top:0">Starting Five (' + selected.length + '/5)</h2>' +
+        '<div class="chip-grid">' + chips + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 style="margin-top:0">Quarter Settings</h2>' +
+        '<div class="row">' +
+          '<div class="grow"><div class="small">Minutes / quarter</div>' +
+          '<input id="qLen" type="number" value="' + (window.__qLen||10) + '"></div>' +
+          '<div class="grow"><div class="small"># of quarters</div>' +
+          '<input id="qCount" type="number" value="' + (window.__qCount||4) + '"></div>' +
+        '</div>' +
+      '</div>' +
+      '</div>' +
+      '<button class="big-primary" data-action="start-game" ' + (canStart?"":"disabled") + '>Start Game</button>' +
+      '<div style="text-align:center; margin-top:14px">' +
+        '<button class="footer-link" data-action="reset-all">Reset all data</button>' +
+      '</div>';
+  }
+
+  function renderFeedSetup(){
+    var f = state.feed;
+    var opts = CLUBS.map(function(c){
+      return '<option value="' + c[0] + '"' + (c[0]===String(f.teamId)?" selected":"") + '>' + escapeHtml(c[1]) + '</option>';
+    }).join("");
+    var found = ui.feedFound;
+    var key = parseGameKey(ui.feedKeyInput);
+    return '' +
+      '<div class="card feed-card">' +
+        '<h2 style="margin-top:0">Live game from the B.LEAGUE feed</h2>' +
+        '<div class="small">Subs, minutes, stints, timeouts and lineup +/- fill in by themselves from the league\'s play-by-play (about 1 minute behind the floor). Needs internet on the iPad.</div>' +
+        '<div class="field-label">Relay address (set once)</div>' +
+        '<input id="relayUrl" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://ptt-relay.your-name.workers.dev" value="' + escapeHtml(f.relayUrl) + '">' +
+        '<div class="row" style="margin-top:4px">' +
+          '<div class="grow"><div class="field-label">Our team</div><select id="feedTeam">' + opts + '</select></div>' +
+          '<div><div class="field-label">&nbsp;</div><button class="primary" data-action="feed-find" ' + (ui.feedBusy?"disabled":"") + '>' + (ui.feedBusy?"Looking…":"Find next game") + '</button></div>' +
+        '</div>' +
+        '<div class="field-label">…or paste the game link from bleague.jp (or its number)</div>' +
+        '<input id="feedKey" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://www.bleague.jp/game_detail/?ScheduleKey=506612" value="' + escapeHtml(ui.feedKeyInput) + '">' +
+        (found ? '<div class="found-game">' + escapeHtml(found.date) + ' ' + escapeHtml(found.time) + ' · ' + escapeHtml(found.home) + ' vs ' + escapeHtml(found.away) +
+          ' <span class="small">(game ' + escapeHtml(found.key) + ')</span></div>' : '') +
+        (ui.feedMsg ? '<div class="' + (ui.feedMsg.err?"msg-err":"msg-ok") + '">' + escapeHtml(ui.feedMsg.text) + '</div>' : '') +
+        '<button class="big-primary" style="margin-top:12px; background:var(--accent)" data-action="feed-start" ' + (key && relayBase() ? "" : "disabled") + '>' +
+          (key ? "Start live feed game " + escapeHtml(key) : "Start live feed game") + '</button>' +
+      '</div>';
+  }
+
+  function renderLive(){
+    var g = state.currentGame;
+    var rem = remainingSec(g);
+    var stats = computeStats(g);
+    var statsById = {}; stats.forEach(function(s){ statsById[s.playerId]=s; });
+
+    var activeBreakObj = g.activeBreak ? g.breaks.find(function(b){return b.id===g.activeBreak;}) : null;
+    var inTimeout = activeBreakObj && activeBreakObj.type==="timeout";
+    var inQuarterBreak = activeBreakObj && activeBreakObj.type==="quarter";
+    var isLastQuarter = g.period >= g.settings.numQuarters;
+
+    var clockClass = g.activeBreak ? "paused" : (g.running ? "running" : "paused");
+
+    var count = g.onCourt.length;
+    var lineupWhole = count === 5;
+    var banner = "";
+    if(!lineupWhole){
+      banner = '<div class="lineup-banner">' + count + ' ON COURT — ' +
+        (count < 5 ? "NEED " + (5-count) + " MORE" : "REMOVE " + (count-5)) + '</div>';
+    }
+    // Starting needs a full lineup; pausing must always be possible.
+    var clockDisabled = g.activeBreak || (!g.running && !lineupWhole);
+
+    // A moved card animates once, on the render right after the tap — the
+    // per-second re-render must not replay it, so the flag is consumed here.
+    var moved = ui.lastMoved; ui.lastMoved = null;
+    var movedCls = function(pid, dir){ return (moved && moved.id===pid && moved.dir===dir) ? " just-moved-" + dir : ""; };
+
+    var rail = '' +
+      '<div class="control-rail">' +
+      '<div class="card">' +
+        '<div class="row" style="justify-content:space-between">' +
+          '<div class="period-badge">Q' + g.period + ' / ' + g.settings.numQuarters + '</div>' +
+          '<button class="icon-btn" data-action="undo" ' + (historyStack.length?"":"disabled") + '>↩ Undo</button>' +
+        '</div>' +
+        '<div class="clock-wrap"><div class="clock ' + clockClass + '">' + formatMMSS(rem) + '</div></div>' +
+        (inTimeout ? '<div class="small" style="text-align:center;color:var(--warn)">Timeout in progress…</div>' : '') +
+        (inQuarterBreak ? '<div class="small" style="text-align:center;color:var(--warn)">Quarter break…</div>' : '') +
+        (!storageOk ? '<div class="small" style="text-align:center;color:var(--danger)">Not saving — storage unavailable in this browser view. Keep this tab open.</div>' : '') +
+        banner +
+        '<button class="clock-btn' + (g.running?" stop":"") + '" data-action="toggle-clock" ' + (clockDisabled?"disabled":"") + '>' +
+          (g.running?"⏸ STOP":"▶ START") + '</button>' +
+        '<div class="ctrl-row">' +
+          '<button class="' + (inTimeout?"toggle-active":"") + '" data-action="toggle-timeout" ' + (inQuarterBreak?"disabled":"") + '>' + (inTimeout?"End Timeout":"Timeout") + '</button>' +
+          (inQuarterBreak ?
+            '<button class="primary" data-action="' + (isLastQuarter?"finish-game":"start-next-quarter") + '">' + (isLastQuarter?"Finish Game":"Start Q" + (g.period+1)) + '</button>' :
+            '<button data-action="end-quarter" ' + (inTimeout?"disabled":"") + '>' + (isLastQuarter?"End Q / Finish":"End Quarter") + '</button>') +
+        '</div>' +
+        '<div style="text-align:center; margin-top:4px">' +
+          '<button class="footer-link" data-action="toggle-set-clock">' + (ui.showSetClock?"Cancel":"Set exact time remaining") + '</button>' +
+        '</div>' +
+        (ui.showSetClock ?
+          '<div class="row" style="margin-top:6px">' +
+            '<input id="setMin" type="number" placeholder="Min" value="' + Math.floor(rem/60) + '">' +
+            '<input id="setSec" type="number" placeholder="Sec" value="' + (rem%60) + '">' +
+            '<button class="primary" data-action="set-clock">Set</button>' +
+          '</div>' : '') +
+      '</div>' +
+      '<button class="rail-btn' + (ui.panel==="stats"?" active":"") + '" data-action="show-panel" data-id="stats">' + (ui.panel==="stats"?"⬅ Back to Court":"📊 Coach View (stats)") + '</button>' +
+      '</div>';
+
+    if(ui.panel === "stats"){
+      return '<div class="live-wrap">' + rail + '<div class="floor">' + renderStatsTable(stats) + '</div></div>';
+    }
+    return '<div class="live-wrap">' + rail + renderFloor(g, statsById, true, movedCls) + '</div>';
+  }
+
+  // The on-court tiles (with growing stint bars) and the bench. interactive
+  // = manual mode, where tapping a card subs the player in or out.
+  function renderFloor(g, statsById, interactive, movedCls){
+    movedCls = movedCls || function(){ return ""; };
+    var tag = interactive ? "button" : "div";
+
+    function benchCard(pid){
+      var p = getPlayer(pid);
+      var s = statsById[pid];
+      return '<' + tag + ' class="pcard bench' + (interactive ? "" : " static") + movedCls(pid,"down") + '"' +
+        (interactive ? ' data-action="move-in" data-id="' + pid + '"' : '') + '>' +
+        '<div class="top"><span class="pnum">#' + escapeHtml(p.number) + '</span></div>' +
+        '<div class="pname">' + escapeHtml(p.name) + '</div>' +
+        '<div class="ptime">' + formatMMSS(s.totalSec) + '</div>' +
+        '<div class="plabel">Total played</div>' +
+        '<div class="small" style="margin-top:4px">Longest stint <b>' + formatMMSS(s.longestSec) + '</b></div>' +
+        '</' + tag + '>';
+    }
+
+    // Build each on-court player's current-stint segment breakdown (play vs
+    // timeout vs quarter-break), then scale all bars to the longest span
+    // so relative growth is comparable at a glance.
+    var courtData = g.onCourt.map(function(pid){
+      var openStint = g.stints.slice().reverse().find(function(st){ return st.playerId===pid && st.end==null; });
+      var segments = openStint ? computeStintSegments(g, openStint) : [{type:"play", sec:0}];
+      var agg = aggregateSegments(segments);
+      return {pid:pid, segments:segments, agg:agg, span: agg.play + agg.brk};
+    });
+    var maxSpan = Math.max(1, Math.max.apply(null, courtData.map(function(c){ return c.span; }).concat([0])));
+
+    var courtHtml = courtData.map(function(c){
+      var p = getPlayer(c.pid);
+      var s = statsById[c.pid];
+      var segHtml = c.segments.map(function(seg){
+        var pct = (seg.sec / maxSpan * 100);
+        var cls = seg.type==="play" ? "play" : (seg.type==="timeout" ? "timeout" : "quarter");
+        return '<div class="bar-seg ' + cls + '" style="width:' + pct.toFixed(2) + '%"></div>';
+      }).join("");
+      var captionBrk = c.agg.brk > 0 ? " • Break " + formatMMSS(c.agg.brk) : "";
+      return '<' + tag + ' class="court-tile' + (interactive ? "" : " static") + movedCls(c.pid,"up") + '"' +
+        (interactive ? ' data-action="move-out" data-id="' + c.pid + '"' : '') + '>' +
+        '<div class="pnum">#' + escapeHtml(p.number) + '</div>' +
+        '<div class="pname">' + escapeHtml(p.name) + '</div>' +
+        '<div class="ptime">' + formatMMSS(s.currentStintSec) + '</div>' +
+        '<div class="plabel">This stint</div>' +
+        '<div class="bar-track">' + segHtml + '</div>' +
+        '<div class="bar-caption small">Played ' + formatMMSS(c.agg.play) + captionBrk + '</div>' +
+      '</' + tag + '>';
+    }).join("");
+    if(!interactive && !g.onCourt.length){
+      courtHtml = '<div class="waiting-note">Starting five appears when the league logs tip-off.</div>';
+    }
+
+    var count = g.onCourt.length;
+    return '<div class="floor">' +
+      '<div class="section-label">On Court (' + count + '/5)' + (interactive ? ' — tap to sub out' : '') + '</div>' +
+      '<div class="court-strip">' + courtHtml + '</div>' +
+      '<div class="section-label">Bench' + (interactive ? ' — tap to sub in' : '') + '</div>' +
+      '<div class="player-grid">' + g.bench.map(benchCard).join("") + '</div>' +
+      '</div>';
+  }
+
+  // Live screen for a feed game: nothing to tap except the views. The rail
+  // says how fresh the league's data is, so nobody trusts a frozen screen.
+  function renderLiveFeed(){
+    var g = state.currentGame;
+    var stats = computeStats(g);
+    var statsById = {}; stats.forEach(function(s){ statsById[s.playerId]=s; });
+    var st = feedStatus(g);
+    var t = g.teams || {};
+    var activeBreakObj = g.activeBreak ? g.breaks.find(function(b){return b.id===g.activeBreak;}) : null;
+    var toWho = activeBreakObj && activeBreakObj.type==="timeout" ?
+      (activeBreakObj.calledBy==="us" ? "Our timeout" : activeBreakObj.calledBy==="them" ? "Their timeout" : "Official timeout") : "";
+
+    var rail = '' +
+      '<div class="control-rail">' +
+      '<div class="card">' +
+        '<div class="row" style="justify-content:space-between">' +
+          '<div class="period-badge">' + periodLabel(g.period) + '</div>' +
+          '<div class="small">Game ' + escapeHtml(g.feed.key) + '</div>' +
+        '</div>' +
+        '<div class="clock-wrap"><div class="clock ' + (g.running?"running":"paused") + '">' + escapeHtml(g.clockText || "10:00") + '</div></div>' +
+        '<div class="small" style="text-align:center">Game clock at the last logged play</div>' +
+        '<div class="scoreline"><span class="team">' + escapeHtml(t.usShort || t.us || "Us") + '</span><span class="pts">' + g.score.us + '</span>' +
+          '<span class="pts" style="color:var(--sub)">–</span>' +
+          '<span class="pts">' + g.score.them + '</span><span class="team" style="text-align:right">' + escapeHtml(t.themShort || t.them || "Them") + '</span></div>' +
+        '<div class="feed-pill ' + st.cls + '">' + escapeHtml(st.text) + (toWho ? ' · ' + toWho.toUpperCase() : '') + '<span class="sub">' + escapeHtml(st.sub) + '</span></div>' +
+        (!storageOk ? '<div class="small" style="text-align:center;color:var(--danger);margin-top:6px">Not saving — storage unavailable in this browser view.</div>' : '') +
+        '<div style="text-align:center; margin-top:4px">' +
+          '<button class="footer-link" data-action="feed-refresh">↻ Refresh now</button>' +
+        '</div>' +
+      '</div>' +
+      '<button class="rail-btn' + (ui.panel==="stats"?" active":"") + '" data-action="show-panel" data-id="stats">' + (ui.panel==="stats"?"⬅ Back to Court":"📊 Coach View (stats)") + '</button>' +
+      '<button class="rail-btn' + (ui.panel==="lineups"?" active":"") + '" data-action="show-panel" data-id="lineups">' + (ui.panel==="lineups"?"⬅ Back to Court":"🔀 Lineups (+/-)") + '</button>' +
+      '<div style="text-align:center">' +
+        '<button class="footer-link" data-action="finish-game">' + (g.gameOver ? "Game summary &amp; export" : "Stop tracking &amp; show summary") + '</button>' +
+      '</div>' +
+      '</div>';
+
+    var floor;
+    if(ui.panel === "stats") floor = '<div class="floor">' + renderStatsTable(stats) + '</div>';
+    else if(ui.panel === "lineups") floor = '<div class="floor">' + renderLineups(g) + '</div>';
+    else floor = renderFloor(g, statsById, false);
+    return '<div class="live-wrap">' + rail + floor + '</div>';
+  }
+
+  function lastName(name){ var parts = String(name).trim().split(/\s+/); return parts[parts.length-1]; }
+  function lineupLabel(ids){
+    return ids.map(getPlayer).sort(function(a, b){ return (parseInt(a.number,10)||0) - (parseInt(b.number,10)||0); })
+      .map(function(p){ return '#' + escapeHtml(p.number) + ' ' + escapeHtml(lastName(p.name)); }).join(' · ');
+  }
+  function pmHtml(pm){
+    var cls = pm > 0 ? "pm-pos" : (pm < 0 ? "pm-neg" : "pm-zero");
+    return '<span class="' + cls + '">' + (pm > 0 ? "+" : "") + pm + '</span>';
+  }
+
+  function renderLineups(g){
+    var r = rankLineups(g);
+    var currentKey = g.onCourt.length === 5 ? g.onCourt.slice().sort().join(",") : null;
+    if(!r.all.length){
+      return '<div class="card"><h2 style="margin-top:0">Lineups</h2><div class="small">No five-man lineup has played yet.</div></div>';
+    }
+    function row(L){
+      return '<div class="lu-row">' +
+        '<div class="lu-names">' + lineupLabel(L.ids) + (L.key===currentKey ? '<span class="now-tag">ON NOW</span>' : '') + '</div>' +
+        '<div class="lu-min">' + formatMMSS(L.sec) + '</div>' +
+        '<div class="lu-pm">' + pmHtml(L.pm) + '</div>' +
+      '</div>';
+    }
+    var trs = r.all.map(function(L){
+      return '<tr class="' + (L.key===currentKey ? "current-five" : "") + '">' +
+        '<td>' + lineupLabel(L.ids) + (L.key===currentKey ? '<span class="now-tag">ON NOW</span>' : '') + '</td>' +
+        '<td class="num">' + formatMMSS(L.sec) + '</td>' +
+        '<td class="num">' + pmHtml(L.pm) + '</td></tr>';
+    }).join("");
+    return '' +
+      '<div class="lineup-split">' +
+        '<div class="card lu-card best"><h2>Best ' + r.best.length + ' by +/-</h2>' + r.best.map(row).join("") + '</div>' +
+        '<div class="card lu-card worst"><h2>Worst ' + r.worst.length + ' by +/-</h2>' +
+          (r.worst.length ? r.worst.map(row).join("") : '<div class="small">Needs at least two lineups.</div>') + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2 style="margin-top:0">All lineups — most minutes first (' + r.all.length + ')</h2>' +
+        '<div class="small" style="margin:-4px 0 8px">+/- = our points minus theirs while that five was on the floor. Short stints swing +/- a lot, so check the minutes.</div>' +
+        '<div style="overflow-x:auto"><table><thead><tr><th>Lineup</th><th>Min</th><th>+/-</th></tr></thead>' +
+        '<tbody>' + trs + '</tbody></table></div>' +
+      '</div>';
+  }
+
+  function renderStatsTable(stats){
+    var rows = stats.slice();
+    rows.sort(function(a,b){ return ui.sortMode==="asc" ? a.totalSec-b.totalSec : b.totalSec-a.totalSec; });
+    var trs = rows.map(function(s){
+      var p = getPlayer(s.playerId);
+      return '<tr class="' + (s.onCourt?"on-court":"") + '">' +
+        '<td>#' + p.number + ' ' + escapeHtml(p.name) + '</td>' +
+        '<td class="num">' + formatMMSS(s.totalSec) + '</td>' +
+        '<td class="num">' + (s.onCourt?formatMMSS(s.currentStintSec):"—") + '</td>' +
+        '<td class="num">' + s.stintCount + '</td>' +
+        '<td class="num">' + (s.onCourt?formatMMSS(s.breakSec):"—") + '</td>' +
+        '<td class="num">' + formatMMSS(s.longestSec) + '</td>' +
+        '</tr>';
+    }).join("");
+    return '<div class="card">' +
+      '<div class="row" style="justify-content:space-between">' +
+        '<h2 style="margin:0">Live Stats</h2>' +
+        '<button class="icon-btn" data-action="toggle-sort">' + (ui.sortMode==="asc"?"Least min first ↑":"Most min first ↓") + '</button>' +
+      '</div>' +
+      '<div class="small" style="margin:-4px 0 8px">Stint and TO/Break are for the current stint only (TO/Break = timeout/quarter-break minutes on the floor during it). Both reset when a player sits.</div>' +
+      '<div style="overflow-x:auto">' +
+      '<table><thead><tr><th>Player</th><th>Total</th><th>Stint</th><th>#</th><th>TO/Break</th><th>Longest</th></tr></thead>' +
+      '<tbody>' + trs + '</tbody></table></div></div>';
+  }
+
+  function renderSummary(){
+    var g = state.currentGame;
+    var text = generateExportText(g);
+    var isFeed = g.mode === "feed";
+    return '<h1>Game Summary</h1>' +
+      (isFeed ? '<div class="card"><b>' + escapeHtml(g.teams.us) + ' ' + g.score.us + ' – ' + g.score.them + ' ' + escapeHtml(g.teams.them) + '</b>' +
+        '<div class="small">' + (g.gameOver ? (g.recordFixed ? "Final (official)" : "Final") : "Through " + periodLabel(g.period) + " " + escapeHtml(g.clockText)) + ' · game ' + escapeHtml(g.feed.key) + '</div></div>' : '') +
+      renderStatsTable(computeStats(g)) +
+      (isFeed ? renderLineups(g) : '') +
+      '<div class="card">' +
+        '<h2 style="margin-top:0">Export</h2>' +
+        '<pre class="export">' + escapeHtml(text) + '</pre>' +
+        '<div class="row" style="margin-top:8px">' +
+          '<button class="primary grow" data-action="copy-export">Copy Text</button>' +
+          (navigator.share ? '<button class="grow" data-action="share-export">Share</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="row">' +
+        '<button class="grow" data-action="resume-game">Resume Game</button>' +
+        '<button class="big-primary grow" data-action="save-new-game">Save &amp; New Game</button>' +
+      '</div>';
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // Setup inputs are re-rendered on every action, so copy them into state first.
+  function readFeedInputs(){
+    var r = document.getElementById("relayUrl"), t = document.getElementById("feedTeam"), k = document.getElementById("feedKey");
+    if(r) state.feed.relayUrl = r.value.trim();
+    if(t) state.feed.teamId = t.value;
+    if(k) ui.feedKeyInput = k.value.trim();
+    saveState();
+  }
+
+  // ---------- Event delegation ----------
+  app.addEventListener("click", function(e){
+    var el = e.target.closest("[data-action]");
+    if(!el) return;
+    var action = el.getAttribute("data-action");
+    var id = el.getAttribute("data-id");
+
+    if(action === "toggle-starter"){
+      window.__pendingFive = window.__pendingFive || [];
+      var idx = window.__pendingFive.indexOf(id);
+      if(idx!==-1) window.__pendingFive.splice(idx,1);
+      else if(window.__pendingFive.length<5) window.__pendingFive.push(id);
+      render(); return;
+    }
+    if(action === "add-player"){
+      var numEl = document.getElementById("newNum"), nameEl = document.getElementById("newName");
+      var num = numEl.value.trim(), name = nameEl.value.trim();
+      if(name){
+        state.roster.push({id:uid("p"), number: num || "", name: name});
+        saveState();
+      }
+      render(); return;
+    }
+    if(action === "edit-player"){
+      var p = getPlayer(id);
+      var newName = window.prompt("Player name:", p.name);
+      if(newName===null) return;
+      var newNum = window.prompt("Jersey #:", p.number);
+      if(newNum===null) return;
+      p.name = newName.trim() || p.name;
+      p.number = newNum.trim();
+      saveState(); render(); return;
+    }
+    if(action === "remove-player"){
+      state.roster = state.roster.filter(function(p){ return p.id!==id; });
+      if(window.__pendingFive) window.__pendingFive = window.__pendingFive.filter(function(pid){return pid!==id;});
+      saveState(); render(); return;
+    }
+    if(action === "start-game"){
+      var qLen = parseFloat(document.getElementById("qLen").value) || 10;
+      var qCount = parseInt(document.getElementById("qCount").value) || 4;
+      window.__qLen = qLen; window.__qCount = qCount;
+      var five = window.__pendingFive || [];
+      if(five.length!==5) return;
+      startGame(five, Math.round(qLen*60), qCount);
+      render(); return;
+    }
+    if(action === "reset-all"){
+      if(window.confirm("Erase roster, current game, and all saved history?")){
+        localStorage.removeItem(STORAGE_KEY);
+        state = defaultState();
+        window.__pendingFive = [];
+        historyStack = [];
+      }
+      render(); return;
+    }
+
+    if(action === "move-out"){ movePlayerOut(id); render(); return; }
+    if(action === "move-in"){ movePlayerIn(id); render(); return; }
+    if(action === "toggle-clock"){ toggleClock(); render(); return; }
+    if(action === "toggle-set-clock"){ ui.showSetClock = !ui.showSetClock; render(); return; }
+    if(action === "set-clock"){
+      var minEl = document.getElementById("setMin"), secEl = document.getElementById("setSec");
+      var mins = parseInt(minEl.value) || 0, secs = parseInt(secEl.value) || 0;
+      setClockRemaining(mins*60 + secs);
+      ui.showSetClock = false;
+      render(); return;
+    }
+    if(action === "toggle-timeout"){ toggleTimeout(); render(); return; }
+    if(action === "end-quarter"){ endQuarterTapped(); render(); return; }
+    if(action === "start-next-quarter"){ startNextQuarterTapped(); render(); return; }
+    if(action === "finish-game"){ finishGame(); render(); return; }
+    if(action === "resume-game"){ resumeGame(); render(); pollFeed(false); return; }
+    if(action === "save-new-game"){ saveAndNewGame(); render(); return; }
+    if(action === "undo"){ undo(); return; }
+    if(action === "show-panel"){ ui.panel = ui.panel === id ? "court" : id; render(); return; }
+    if(action === "feed-refresh"){ pollFeed(true); return; }
+    if(action === "feed-find"){ readFeedInputs(); findNextGame(); return; }
+    if(action === "feed-start"){
+      readFeedInputs();
+      var fk = parseGameKey(ui.feedKeyInput);
+      if(!fk){ ui.feedMsg = {err:true, text:"That doesn't look like a B.LEAGUE game link or number."}; render(); return; }
+      if(!relayBase()){ ui.feedMsg = {err:true, text:"Enter your relay address first."}; render(); return; }
+      startFeedGame(fk, state.feed.teamId);
+      render(); return;
+    }
+    if(action === "toggle-sort"){ ui.sortMode = ui.sortMode==="asc" ? "desc" : "asc"; render(); return; }
+    if(action === "copy-export"){
+      var text = generateExportText(state.currentGame);
+      if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ alert("Copied!"); });
+      return;
+    }
+    if(action === "share-export"){
+      var text2 = generateExportText(state.currentGame);
+      navigator.share({ text: text2, title: "Playing Time Summary" }).catch(function(){});
+      return;
+    }
+  });
+
+  app.addEventListener("input", function(e){
+    if(e.target && (e.target.id === "feedKey" || e.target.id === "relayUrl")){
+      var btn = app.querySelector('[data-action="feed-start"]');
+      var k = parseGameKey((document.getElementById("feedKey")||{}).value);
+      var rv = String((document.getElementById("relayUrl")||{}).value || "").trim();
+      if(btn){ btn.disabled = !(k && rv); btn.textContent = k ? "Start live feed game " + k : "Start live feed game"; }
+    }
+  });
+  app.addEventListener("change", function(e){
+    if(e.target && /^(relayUrl|feedTeam|feedKey)$/.test(e.target.id)) readFeedInputs();
+  });
+
+  // Hooks for the automated checks in test/ (no effect on the app).
+  window.__ptt = { buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments,
+                   generateExportText:generateExportText, parseGameKey:parseGameKey, feedStatus:feedStatus };
+
+  window.__pendingFive = [];
+  render();
+  if(state.currentGame && state.currentGame.mode === "feed" && state.view === "live") pollFeed(true);
+
+  // Offline support: register the service worker when served over http(s)
+  // (GitHub Pages, a local server). Skipped for file:// where it isn't allowed.
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
