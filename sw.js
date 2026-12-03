@@ -3,7 +3,7 @@
  * (works with no network at all), and refresh the cache in the background
  * whenever a connection is available so updates arrive on the next launch.
  * Bump CACHE_VERSION when shipping a change you want to force through. */
-var CACHE_VERSION = "ptt-v3";
+var CACHE_VERSION = "ptt-v4";
 var APP_SHELL = [
   "./",
   "./index.html",

@@ -74,33 +74,61 @@
   .live-wrap{display:block;}
   .floor{min-width:0;}
 
-  /* ---- Player tiles ---- */
-  .section-label{font-size:.8rem; color:var(--sub); text-transform:uppercase; letter-spacing:.05em; margin:14px 0 6px;}
-  .player-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px;}
-  .pcard{border-radius:12px; padding:10px; border:2px solid var(--border); text-align:left;}
-  .pcard.bench{background:var(--bench-bg); border-color:var(--border);}
-  .pcard .top{display:flex; justify-content:space-between; align-items:baseline;}
-  .pcard .pnum{color:var(--sub); font-weight:700; font-size:.85rem;}
-  .pcard .pname{font-weight:700; font-size:.98rem; margin-top:2px; line-height:1.15;}
-  .pcard .ptime{font-variant-numeric:tabular-nums; font-size:1.5rem; font-weight:800; margin-top:6px;}
-  .pcard .plabel{font-size:.72rem; color:var(--sub); text-transform:uppercase;}
+  /* ---- Player tiles: built to be read from the bench in a second ---- */
+  .section-label{font-size:.8rem; color:var(--sub); text-transform:uppercase; letter-spacing:.05em; margin:12px 0 6px; font-weight:700;}
+  .section-label.split{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .legend{display:flex; align-items:center; gap:6px; text-transform:none; letter-spacing:0; font-weight:600;}
+  .legend .lg{display:inline-block; width:14px; height:12px; border-radius:3px; margin-left:6px;}
+  .legend .lg.play{background:var(--court); width:22px;}
+  .legend .lg.timeout{background:var(--warn); width:6px;}
+  .legend .lg.quarter{background:var(--quarter); width:6px;}
 
-  /* ---- On-court tiles, side by side, with the stint bar inside ---- */
+  .who{display:flex; align-items:baseline; gap:8px; min-width:0;}
+  .who .no{font-weight:800; font-size:1.7rem; line-height:1; font-variant-numeric:tabular-nums; flex:none;}
+  .who .nm{font-weight:800; font-size:1.2rem; line-height:1.1;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
+  .lbl{font-size:.72rem; color:var(--sub); font-weight:700; text-transform:uppercase; letter-spacing:.06em;}
+  .tot{display:flex; align-items:baseline; gap:8px;}
+  .tot .t{font-variant-numeric:tabular-nums; font-weight:800; line-height:1;}
+
+  .player-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px;}
+  .pcard{border-radius:12px; padding:10px 12px; border:2px solid var(--border); text-align:left;}
+  .pcard.bench{background:var(--bench-bg); border-color:var(--border);}
+  .pcard .tot{margin-top:8px;}
+  .pcard .tot .t{font-size:2.3rem;}
+
   .court-strip{display:flex; flex-wrap:wrap; gap:8px;}
   .court-tile{flex:1 1 calc(50% - 4px); min-width:0; text-align:left;
-    border-radius:12px; padding:10px; border:2px solid var(--court); background:var(--court-bg);}
-  .court-tile .pnum{color:var(--sub); font-weight:700; font-size:.8rem;}
-  .court-tile .pname{font-weight:700; font-size:.92rem; line-height:1.15; margin-top:1px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .court-tile .ptime{font-variant-numeric:tabular-nums; font-size:1.7rem; font-weight:800; margin-top:4px;}
-  .court-tile .plabel{font-size:.68rem; color:var(--sub); text-transform:uppercase;}
-  .bar-track{display:flex; height:18px; border-radius:6px; overflow:hidden;
-    background:rgba(255,255,255,.06); width:100%; margin-top:8px;}
-  .bar-seg{height:100%;}
+    border-radius:14px; padding:10px 12px 12px; border:2px solid var(--court); background:var(--court-bg);}
+  @media (min-width:600px){ .court-tile{flex-basis:calc(33.333% - 6px);} }
+  .court-tile .who .no{font-size:2.1rem;}
+  .court-tile .who .nm{font-size:1.4rem;}
+  .who .nm.long{font-size:1.05rem;}
+  .court-tile .who .nm.long{font-size:1.2rem;}
+  .court-tile .stint{font-variant-numeric:tabular-nums; font-size:3.5rem; font-weight:800; line-height:1; margin-top:2px;}
+  .court-tile .tot{margin-top:10px;}
+  .court-tile .tot .t{font-size:1.75rem;}
+
+  /* Stint bar: green = minutes played this stint on a fixed 10-minute
+     scale; each timeout / quarter break is the same small mark. */
+  .bar-track{display:flex; align-items:stretch; height:26px; border-radius:6px; overflow:hidden;
+    background:rgba(0,0,0,.5); width:100%; margin-top:8px;}
+  .bar-seg{height:100%; min-width:0;}
   .bar-seg.play{background:var(--court);}
-  .bar-seg.timeout{background:var(--warn);}
-  .bar-seg.quarter{background:var(--quarter);}
-  .bar-caption{margin-top:4px; font-size:.76rem;}
+  .bar-mark{flex:0 0 7px; margin:0 3px; border-radius:2px;}
+  .bar-mark.timeout{background:var(--warn);}
+  .bar-mark.quarter{background:var(--quarter);}
+
+  /* Manual games keep the control rail, so the floor is narrower. */
+  .floor.compact .who .no{font-size:1.4rem;}
+  .floor.compact .who .nm{font-size:1rem;}
+  .floor.compact .court-tile .who .no{font-size:1.5rem;}
+  .floor.compact .court-tile .who .nm{font-size:1.05rem;}
+  .floor.compact .who .nm.long{font-size:.9rem;}
+  .floor.compact .court-tile .stint{font-size:2.5rem;}
+  .floor.compact .court-tile .tot .t{font-size:1.35rem;}
+  .floor.compact .pcard .tot .t{font-size:1.8rem;}
+  .floor.compact .player-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
 
   /* Tap feedback: the card reads as sliding between the two zones. */
   @keyframes slideUpIn{from{transform:translateY(22px); opacity:.3;} to{transform:none; opacity:1;}}
@@ -120,11 +148,15 @@
   }
 
   /* ---- Stats table ---- */
-  table{width:100%; border-collapse:collapse; font-size:.92rem;}
-  th,td{padding:9px 6px; text-align:left; border-bottom:1px solid var(--border);}
-  th{color:var(--sub); font-weight:600; font-size:.78rem; text-transform:uppercase;}
+  table{width:100%; border-collapse:collapse; font-size:1.1rem;}
+  th,td{padding:10px 8px; text-align:left; border-bottom:1px solid var(--border);}
+  th{color:var(--sub); font-weight:700; font-size:.78rem; text-transform:uppercase;}
   td.num{font-variant-numeric:tabular-nums; font-weight:700;}
-  tr.on-court td{color:var(--court);}
+  td.jn{font-weight:800; font-size:1.25rem; width:48px;}
+  td.pl{font-weight:700;}
+  td.big{font-size:1.3rem; font-weight:800;}
+  tr.on-court td{background:rgba(22,163,74,.16);}
+  tr.on-court td:first-child{box-shadow:inset 5px 0 0 var(--court);}
 
   /* ---- Live feed mode ---- */
   .feed-card{border-color:var(--accent);}
@@ -149,6 +181,24 @@
   .rail-btn.active{background:var(--accent);}
   .court-tile.static, .pcard.static{cursor:default;}
   .court-tile.static:active, .pcard.static:active{transform:none;}
+  /* Feed game: one slim strip on top, the players get the full width. */
+  .topstrip{display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; background:var(--panel);
+    border:1px solid var(--border); border-radius:12px; padding:8px 10px;}
+  .ts-clock{display:flex; align-items:baseline; gap:8px;}
+  .ts-per{font-weight:800; font-size:1.3rem; color:var(--sub);}
+  .ts-time{font-variant-numeric:tabular-nums; font-weight:800; font-size:2.1rem; line-height:1;}
+  .ts-time.running{color:var(--court);} .ts-time.paused{color:var(--warn);}
+  .ts-score{display:flex; align-items:baseline; gap:8px; font-weight:800; font-variant-numeric:tabular-nums;}
+  .ts-score .team{font-size:.85rem; color:var(--sub); text-transform:uppercase; max-width:115px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ts-score .pts{font-size:2.1rem; line-height:1;}
+  .ts-score .dash{color:var(--sub);}
+  .topstrip .feed-pill{margin-top:0; flex:1 1 170px; padding:5px 8px; font-size:.95rem; cursor:pointer;}
+  .topstrip .feed-pill:active{transform:scale(.98);}
+  .seg{display:flex; gap:4px;}
+  .seg button{padding:13px 11px; font-weight:800; font-size:.95rem;}
+  .seg button.active{background:var(--accent);}
+  .foot-links{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px;}
   .waiting-note{padding:18px; text-align:center; color:var(--sub); border:2px dashed var(--border); border-radius:12px; width:100%;}
 
   /* ---- Lineups ---- */
@@ -181,6 +231,8 @@
   "use strict";
 
   var STORAGE_KEY = "bball_tracker_state_v1";
+  // The Cloudflare relay (relay/worker.js) — built in so nobody has to paste it.
+  var DEFAULT_RELAY = "https://ptt-relay.shelbyjustin99.workers.dev";
 
   var DEFAULT_ROSTER = [
     {number:0, name:"Kameron McGusty"},
@@ -195,19 +247,24 @@
     {number:30, name:"Koya Sudo"},
     {number:33, name:"Narito Namizato"},
     {number:34, name:"Kyle Richardson"}
-  ].map(function(p, i){ return {id:"p"+i, number:p.number, name:p.name}; });
+  ].map(function(p, i){ return {id:"p"+i, number:p.number, name:p.name}; })
+    // Added later with its own id, so the original ids above never shift.
+    .concat([{id:"p12", number:31, name:"James Bell"}])
+    .sort(function(a, b){ return a.number - b.number; });
+  // Bump when DEFAULT_ROSTER gains a player that devices with a saved roster should get.
+  var ROSTER_REV = 2;
 
   function uid(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
   function defaultState(){
-    return { roster: DEFAULT_ROSTER.slice(), games: [], currentGame: null, view: "setup", feed: defaultFeedSettings() };
+    return { roster: DEFAULT_ROSTER.slice(), rosterRev: ROSTER_REV, games: [], currentGame: null, view: "setup", feed: defaultFeedSettings() };
   }
 
   var state = loadState();
   var historyStack = [];
   // panel: what the floor area shows — "court", "stats" (Coach View) or "lineups".
   var ui = { panel:"court", sortMode:"asc", showSetClock:false, lastMoved:null,
-             feedKeyInput:"", feedFound:null, feedMsg:null, feedBusy:false };
+             feedKeyInput:"", feedFound:null, feedMsg:null, feedBusy:false, showRelay:false };
 
   function loadState(){
     try{
@@ -218,6 +275,19 @@
       if(!parsed.view) parsed.view = parsed.currentGame && !parsed.currentGame.finished ? "live" : "setup";
       if(parsed.currentGame && parsed.currentGame.finished) parsed.view = "summary";
       if(!parsed.feed) parsed.feed = defaultFeedSettings();
+      if(!parsed.feed.relayUrl) parsed.feed.relayUrl = DEFAULT_RELAY;
+      // One-time top-up of a roster saved before #31 joined. Runs once, so
+      // removing him afterwards sticks.
+      if((parsed.rosterRev || 1) < 2){
+        var has31 = parsed.roster.some(function(p){ return String(p.number) === "31"; });
+        if(!has31){
+          var taken = parsed.roster.some(function(p){ return p.id === "p12"; });
+          var bell = { id: taken ? uid("p") : "p12", number:31, name:"James Bell" };
+          var at = parsed.roster.findIndex(function(p){ var n = parseInt(p.number, 10); return !isNaN(n) && n > 31; });
+          if(at === -1) parsed.roster.push(bell); else parsed.roster.splice(at, 0, bell);
+        }
+        parsed.rosterRev = ROSTER_REV;
+      }
       return parsed;
     }catch(e){ return defaultState(); }
   }
@@ -266,6 +336,7 @@
   // Splits a stint into alternating play/break segments using each break's
   // atElapsed (the elapsedGameSec value at the moment it was logged) to place
   // it within the stint's [start, end] window on the game-clock timeline.
+  var MAX_BREAK_SEC = 25 * 60;
   function computeStintSegments(g, stint){
     var endElapsed = stint.end==null ? g.elapsedGameSec : stint.end;
     var relevant = g.breaks.filter(function(b){
@@ -284,7 +355,9 @@
       var playDur = b.atElapsed - cursor;
       if(playDur > 0) segments.push({type:"play", sec: playDur});
       var breakEnd = b.endedAt==null ? Date.now() : b.endedAt;
-      var breakDur = Math.max(0, (breakEnd - b.startedAt) / 1000);
+      // A break still open is timed up to now; cap it so a stale or replayed
+      // game can't show a break longer than any real one (halftime ~20 min).
+      var breakDur = Math.min(MAX_BREAK_SEC, Math.max(0, (breakEnd - b.startedAt) / 1000));
       segments.push({type:b.type, sec: breakDur});
       cursor = b.atElapsed;
     });
@@ -294,16 +367,34 @@
     return segments;
   }
 
-  function aggregateSegments(segments){
-    var play=0, brk=0;
-    segments.forEach(function(s){ if(s.type==="play") play+=s.sec; else brk+=s.sec; });
-    return {play:play, brk:brk};
+  // Halftime starts every stint over. The saved stints aren't touched (undo
+  // and the feed rebuild rely on them); anyone on the floor across halftime
+  // is just shown as two stints, one each side. Total minutes are unchanged.
+  function halftimeAt(g){
+    var half = g.mode === "feed" ? 2 :
+      (g.settings && g.settings.numQuarters % 2 === 0 ? g.settings.numQuarters / 2 : null);
+    if(!half) return null;
+    var b = (g.breaks || []).find(function(x){ return x.type === "quarter" && x.period === half; });
+    return b ? b.atElapsed : null;
+  }
+  function displayStints(g){
+    var H = halftimeAt(g);
+    if(H == null) return g.stints;
+    var out = [];
+    g.stints.forEach(function(st){
+      if(st.start < H && (st.end == null || st.end > H)){
+        out.push({ id:st.id, playerId:st.playerId, start:st.start, end:H });
+        out.push({ id:st.id + "-h2", playerId:st.playerId, start:H, end:st.end });
+      } else out.push(st);
+    });
+    return out;
   }
 
   function computeStats(g){
     var ids = g.onCourt.concat(g.bench);
+    var allStints = displayStints(g);
     return ids.map(function(pid){
-      var stints = g.stints.filter(function(s){ return s.playerId===pid; });
+      var stints = allStints.filter(function(s){ return s.playerId===pid; });
       var totalSec = 0, currentStintSec = 0, longest = 0, breakSec = 0;
       stints.forEach(function(s){
         var end = (s.end==null) ? g.elapsedGameSec : s.end;
@@ -351,7 +442,7 @@
   function knownClub(id){ for(var i=0;i<CLUBS.length;i++){ if(CLUBS[i][0]===String(id)) return CLUBS[i][1]; } return ""; }
   function clubNameFromJp(jp){ for(var i=0;i<CLUBS.length;i++){ if(CLUBS[i][2]===jp) return CLUBS[i][1]; } return jp; }
 
-  function defaultFeedSettings(){ return { relayUrl:"", teamId:"694" }; }
+  function defaultFeedSettings(){ return { relayUrl:DEFAULT_RELAY, teamId:"694" }; }
 
   // Play-by-play action codes used by the league's feed.
   var EV = { GAME_START:80, GAME_END:81, PERIOD_START:82, PERIOD_END:83,
@@ -659,7 +750,7 @@
       return { cls:"brk", text:label, sub:"Last update " + agoText(since) + " ago" };
     }
     if(since > FEED_STALE_SEC * 1000) return { cls:"stale", text:"FEED STALE", sub:"No new plays for " + agoText(since) + " — numbers may be behind" };
-    return { cls:"live", text:"LIVE", sub:"Updated " + agoText(since) + " ago · league feed runs ~1 min behind" };
+    return { cls:"live", text:"LIVE", sub:"Updated " + agoText(since) + " ago · feed ~1 min behind" };
   }
 
   // ---------- Mutating actions ----------
@@ -934,8 +1025,9 @@
       '<div class="card feed-card">' +
         '<h2 style="margin-top:0">Live game from the B.LEAGUE feed</h2>' +
         '<div class="small">Subs, minutes, stints, timeouts and lineup +/- fill in by themselves from the league\'s play-by-play (about 1 minute behind the floor). Needs internet on the iPad.</div>' +
-        '<div class="field-label">Relay address (set once)</div>' +
-        '<input id="relayUrl" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://ptt-relay.your-name.workers.dev" value="' + escapeHtml(f.relayUrl) + '">' +
+        (ui.showRelay || !f.relayUrl ?
+          '<div class="field-label">Relay address</div>' +
+          '<input id="relayUrl" type="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://ptt-relay.your-name.workers.dev" value="' + escapeHtml(f.relayUrl) + '">' : '') +
         '<div class="row" style="margin-top:4px">' +
           '<div class="grow"><div class="field-label">Our team</div><select id="feedTeam">' + opts + '</select></div>' +
           '<div><div class="field-label">&nbsp;</div><button class="primary" data-action="feed-find" ' + (ui.feedBusy?"disabled":"") + '>' + (ui.feedBusy?"Looking…":"Find next game") + '</button></div>' +
@@ -947,6 +1039,8 @@
         (ui.feedMsg ? '<div class="' + (ui.feedMsg.err?"msg-err":"msg-ok") + '">' + escapeHtml(ui.feedMsg.text) + '</div>' : '') +
         '<button class="big-primary" style="margin-top:12px; background:var(--accent)" data-action="feed-start" ' + (key && relayBase() ? "" : "disabled") + '>' +
           (key ? "Start live feed game " + escapeHtml(key) : "Start live feed game") + '</button>' +
+        (f.relayUrl ? '<div style="text-align:right; margin-top:4px"><button class="footer-link" data-action="toggle-relay">' +
+          (ui.showRelay ? "Hide relay address" : "Change relay address") + '</button></div>' : '') +
       '</div>';
   }
 
@@ -1017,70 +1111,92 @@
     return '<div class="live-wrap">' + rail + renderFloor(g, statsById, true, movedCls) + '</div>';
   }
 
-  // The on-court tiles (with growing stint bars) and the bench. interactive
-  // = manual mode, where tapping a card subs the player in or out.
+  // Players in jersey order, so each one is always in the same spot.
+  function byJersey(ids){
+    return ids.slice().sort(function(a, b){
+      var na = parseInt(getPlayer(a).number, 10), nb = parseInt(getPlayer(b).number, 10);
+      return (isNaN(na) ? 999 : na) - (isNaN(nb) ? 999 : nb);
+    });
+  }
+  // Last names on the tiles; a first initial only where two players share one.
+  function tileNames(ids){
+    var count = {}, out = {};
+    ids.forEach(function(id){ var l = lastName(getPlayer(id).name).toLowerCase(); count[l] = (count[l] || 0) + 1; });
+    ids.forEach(function(id){
+      var n = String(getPlayer(id).name).trim(), l = lastName(n);
+      out[id] = count[l.toLowerCase()] > 1 && n.indexOf(" ") !== -1 ? n.charAt(0) + ". " + l : l;
+    });
+    return out;
+  }
+
+  // The on-court tiles (stint, bar, total) and the bench (total only).
+  // interactive = manual mode, where tapping a card subs the player in or out.
   function renderFloor(g, statsById, interactive, movedCls){
     movedCls = movedCls || function(){ return ""; };
     var tag = interactive ? "button" : "div";
+    var names = tileNames(g.onCourt.concat(g.bench));
+    var stints = displayStints(g);
 
-    function benchCard(pid){
+    function who(pid){
       var p = getPlayer(pid);
+      return '<div class="who"><span class="no">' + escapeHtml(p.number) + '</span>' +
+        '<span class="nm' + (names[pid].length >= 10 ? " long" : "") + '">' + escapeHtml(names[pid]) + '</span></div>';
+    }
+    function benchCard(pid){
       var s = statsById[pid];
       return '<' + tag + ' class="pcard bench' + (interactive ? "" : " static") + movedCls(pid,"down") + '"' +
         (interactive ? ' data-action="move-in" data-id="' + pid + '"' : '') + '>' +
-        '<div class="top"><span class="pnum">#' + escapeHtml(p.number) + '</span></div>' +
-        '<div class="pname">' + escapeHtml(p.name) + '</div>' +
-        '<div class="ptime">' + formatMMSS(s.totalSec) + '</div>' +
-        '<div class="plabel">Total played</div>' +
-        '<div class="small" style="margin-top:4px">Longest stint <b>' + formatMMSS(s.longestSec) + '</b></div>' +
+        who(pid) +
+        '<div class="tot"><span class="t">' + formatMMSS(s.totalSec) + '</span><span class="lbl">total</span></div>' +
         '</' + tag + '>';
     }
 
-    // Build each on-court player's current-stint segment breakdown (play vs
-    // timeout vs quarter-break), then scale all bars to the longest span
-    // so relative growth is comparable at a glance.
-    var courtData = g.onCourt.map(function(pid){
-      var openStint = g.stints.slice().reverse().find(function(st){ return st.playerId===pid && st.end==null; });
-      var segments = openStint ? computeStintSegments(g, openStint) : [{type:"play", sec:0}];
-      var agg = aggregateSegments(segments);
-      return {pid:pid, segments:segments, agg:agg, span: agg.play + agg.brk};
+    // Green = game minutes played this stint, on a fixed 10-minute scale so
+    // the same length always means the same time (it only stretches if
+    // someone passes 10:00). Every timeout / quarter break is one same-size
+    // mark, however long it really took.
+    var courtData = byJersey(g.onCourt).map(function(pid){
+      var open = null;
+      stints.forEach(function(st){ if(st.playerId === pid && st.end == null) open = st; });
+      var segments = open ? computeStintSegments(g, open) : [];
+      var play = 0;
+      segments.forEach(function(sg){ if(sg.type === "play") play += sg.sec; });
+      return { pid:pid, segments:segments, play:play };
     });
-    var maxSpan = Math.max(1, Math.max.apply(null, courtData.map(function(c){ return c.span; }).concat([0])));
+    var scale = Math.max(600, Math.max.apply(null, courtData.map(function(c){ return c.play; }).concat([0])));
 
     var courtHtml = courtData.map(function(c){
-      var p = getPlayer(c.pid);
       var s = statsById[c.pid];
-      var segHtml = c.segments.map(function(seg){
-        var pct = (seg.sec / maxSpan * 100);
-        var cls = seg.type==="play" ? "play" : (seg.type==="timeout" ? "timeout" : "quarter");
-        return '<div class="bar-seg ' + cls + '" style="width:' + pct.toFixed(2) + '%"></div>';
+      var bar = c.segments.map(function(seg){
+        if(seg.type === "play"){
+          return seg.sec > 0 ? '<div class="bar-seg play" style="flex:0 1 ' + (seg.sec / scale * 100).toFixed(2) + '%"></div>' : '';
+        }
+        return '<div class="bar-mark ' + (seg.type === "timeout" ? "timeout" : "quarter") + '"></div>';
       }).join("");
-      var captionBrk = c.agg.brk > 0 ? " • Break " + formatMMSS(c.agg.brk) : "";
       return '<' + tag + ' class="court-tile' + (interactive ? "" : " static") + movedCls(c.pid,"up") + '"' +
         (interactive ? ' data-action="move-out" data-id="' + c.pid + '"' : '') + '>' +
-        '<div class="pnum">#' + escapeHtml(p.number) + '</div>' +
-        '<div class="pname">' + escapeHtml(p.name) + '</div>' +
-        '<div class="ptime">' + formatMMSS(s.currentStintSec) + '</div>' +
-        '<div class="plabel">This stint</div>' +
-        '<div class="bar-track">' + segHtml + '</div>' +
-        '<div class="bar-caption small">Played ' + formatMMSS(c.agg.play) + captionBrk + '</div>' +
+        who(c.pid) +
+        '<div class="lbl" style="margin-top:8px">Stint</div>' +
+        '<div class="stint">' + formatMMSS(s.currentStintSec) + '</div>' +
+        '<div class="bar-track">' + bar + '</div>' +
+        '<div class="tot"><span class="lbl">Total</span><span class="t">' + formatMMSS(s.totalSec) + '</span></div>' +
       '</' + tag + '>';
     }).join("");
     if(!interactive && !g.onCourt.length){
       courtHtml = '<div class="waiting-note">Starting five appears when the league logs tip-off.</div>';
     }
 
-    var count = g.onCourt.length;
-    return '<div class="floor">' +
-      '<div class="section-label">On Court (' + count + '/5)' + (interactive ? ' — tap to sub out' : '') + '</div>' +
+    var legend = '<span class="legend"><i class="lg play"></i>Playing <i class="lg timeout"></i>Timeout <i class="lg quarter"></i>Quarter break</span>';
+    return '<div class="floor' + (interactive ? " compact" : "") + '">' +
+      '<div class="section-label split"><span>On court (' + g.onCourt.length + '/5)' + (interactive ? ' — tap to sub out' : '') + '</span>' + legend + '</div>' +
       '<div class="court-strip">' + courtHtml + '</div>' +
       '<div class="section-label">Bench' + (interactive ? ' — tap to sub in' : '') + '</div>' +
-      '<div class="player-grid">' + g.bench.map(benchCard).join("") + '</div>' +
+      '<div class="player-grid">' + byJersey(g.bench).map(benchCard).join("") + '</div>' +
       '</div>';
   }
 
-  // Live screen for a feed game: nothing to tap except the views. The rail
-  // says how fresh the league's data is, so nobody trusts a frozen screen.
+  // Live screen for a feed game: a slim strip on top (clock, score, whether
+  // the data can be trusted, views), the players below at full width.
   function renderLiveFeed(){
     var g = state.currentGame;
     var stats = computeStats(g);
@@ -1089,38 +1205,35 @@
     var t = g.teams || {};
     var activeBreakObj = g.activeBreak ? g.breaks.find(function(b){return b.id===g.activeBreak;}) : null;
     var toWho = activeBreakObj && activeBreakObj.type==="timeout" ?
-      (activeBreakObj.calledBy==="us" ? "Our timeout" : activeBreakObj.calledBy==="them" ? "Their timeout" : "Official timeout") : "";
+      (activeBreakObj.calledBy==="us" ? "Ours" : activeBreakObj.calledBy==="them" ? "Theirs" : "Official") : "";
+    function tab(id, label){
+      return '<button class="' + (ui.panel===id ? "active" : "") + '" data-action="show-panel" data-id="' + id + '">' + label + '</button>';
+    }
 
-    var rail = '' +
-      '<div class="control-rail">' +
-      '<div class="card">' +
-        '<div class="row" style="justify-content:space-between">' +
-          '<div class="period-badge">' + periodLabel(g.period) + '</div>' +
-          '<div class="small">Game ' + escapeHtml(g.feed.key) + '</div>' +
-        '</div>' +
-        '<div class="clock-wrap"><div class="clock ' + (g.running?"running":"paused") + '">' + escapeHtml(g.clockText || "10:00") + '</div></div>' +
-        '<div class="small" style="text-align:center">Game clock at the last logged play</div>' +
-        '<div class="scoreline"><span class="team">' + escapeHtml(t.usShort || t.us || "Us") + '</span><span class="pts">' + g.score.us + '</span>' +
-          '<span class="pts" style="color:var(--sub)">–</span>' +
-          '<span class="pts">' + g.score.them + '</span><span class="team" style="text-align:right">' + escapeHtml(t.themShort || t.them || "Them") + '</span></div>' +
-        '<div class="feed-pill ' + st.cls + '">' + escapeHtml(st.text) + (toWho ? ' · ' + toWho.toUpperCase() : '') + '<span class="sub">' + escapeHtml(st.sub) + '</span></div>' +
-        (!storageOk ? '<div class="small" style="text-align:center;color:var(--danger);margin-top:6px">Not saving — storage unavailable in this browser view.</div>' : '') +
-        '<div style="text-align:center; margin-top:4px">' +
-          '<button class="footer-link" data-action="feed-refresh">↻ Refresh now</button>' +
-        '</div>' +
-      '</div>' +
-      '<button class="rail-btn' + (ui.panel==="stats"?" active":"") + '" data-action="show-panel" data-id="stats">' + (ui.panel==="stats"?"⬅ Back to Court":"📊 Coach View (stats)") + '</button>' +
-      '<button class="rail-btn' + (ui.panel==="lineups"?" active":"") + '" data-action="show-panel" data-id="lineups">' + (ui.panel==="lineups"?"⬅ Back to Court":"🔀 Lineups (+/-)") + '</button>' +
-      '<div style="text-align:center">' +
-        '<button class="footer-link" data-action="finish-game">' + (g.gameOver ? "Game summary &amp; export" : "Stop tracking &amp; show summary") + '</button>' +
-      '</div>' +
-      '</div>';
+    var strip = '<div class="topstrip">' +
+      '<div class="ts-clock"><span class="ts-per">' + periodLabel(g.period) + '</span>' +
+        '<span class="ts-time ' + (g.running ? "running" : "paused") + '" title="Game clock at the last logged play">' + escapeHtml(g.clockText || "10:00") + '</span></div>' +
+      '<div class="ts-score"><span class="team">' + escapeHtml(t.usShort || t.us || "Us") + '</span><span class="pts">' + g.score.us + '</span>' +
+        '<span class="pts dash">–</span><span class="pts">' + g.score.them + '</span>' +
+        '<span class="team">' + escapeHtml(t.themShort || t.them || "Them") + '</span></div>' +
+      // Tapping the status pill fetches the latest data straight away.
+      '<div class="feed-pill ' + st.cls + '" data-action="feed-refresh" role="button" title="Tap to refresh now">' +
+        escapeHtml(st.text) + (toWho ? ' · ' + toWho.toUpperCase() : '') +
+        '<span class="sub">' + escapeHtml(st.sub) + ' ↻</span></div>' +
+      '<div class="seg">' + tab("court", "Court") + tab("stats", "Coach View") + tab("lineups", "Lineups +/-") + '</div>' +
+    '</div>';
 
     var floor;
-    if(ui.panel === "stats") floor = '<div class="floor">' + renderStatsTable(stats) + '</div>';
-    else if(ui.panel === "lineups") floor = '<div class="floor">' + renderLineups(g) + '</div>';
+    if(ui.panel === "stats") floor = '<div class="floor" style="margin-top:10px">' + renderStatsTable(stats) + '</div>';
+    else if(ui.panel === "lineups") floor = '<div class="floor" style="margin-top:10px">' + renderLineups(g) + '</div>';
     else floor = renderFloor(g, statsById, false);
-    return '<div class="live-wrap">' + rail + floor + '</div>';
+
+    var foot = '<div class="foot-links">' +
+      '<span class="small">Game ' + escapeHtml(g.feed.key) +
+        (!storageOk ? ' · <span style="color:var(--danger)">Not saving — storage unavailable in this browser view.</span>' : '') + '</span>' +
+      '<button class="footer-link" data-action="finish-game">' + (g.gameOver ? "Game summary &amp; export" : "Stop tracking &amp; show summary") + '</button>' +
+    '</div>';
+    return '<div class="feed-live">' + strip + floor + foot + '</div>';
   }
 
   function lastName(name){ var parts = String(name).trim().split(/\s+/); return parts[parts.length-1]; }
@@ -1172,8 +1285,9 @@
     var trs = rows.map(function(s){
       var p = getPlayer(s.playerId);
       return '<tr class="' + (s.onCourt?"on-court":"") + '">' +
-        '<td>#' + p.number + ' ' + escapeHtml(p.name) + '</td>' +
-        '<td class="num">' + formatMMSS(s.totalSec) + '</td>' +
+        '<td class="num jn">' + escapeHtml(p.number) + '</td>' +
+        '<td class="pl">' + escapeHtml(p.name) + (s.onCourt ? '<span class="now-tag">ON</span>' : '') + '</td>' +
+        '<td class="num big">' + formatMMSS(s.totalSec) + '</td>' +
         '<td class="num">' + (s.onCourt?formatMMSS(s.currentStintSec):"—") + '</td>' +
         '<td class="num">' + s.stintCount + '</td>' +
         '<td class="num">' + (s.onCourt?formatMMSS(s.breakSec):"—") + '</td>' +
@@ -1182,12 +1296,12 @@
     }).join("");
     return '<div class="card">' +
       '<div class="row" style="justify-content:space-between">' +
-        '<h2 style="margin:0">Live Stats</h2>' +
+        '<h2 style="margin:0">Minutes</h2>' +
         '<button class="icon-btn" data-action="toggle-sort">' + (ui.sortMode==="asc"?"Least min first ↑":"Most min first ↓") + '</button>' +
       '</div>' +
-      '<div class="small" style="margin:-4px 0 8px">Stint and TO/Break are for the current stint only (TO/Break = timeout/quarter-break minutes on the floor during it). Both reset when a player sits.</div>' +
+      '<div class="small" style="margin:2px 0 8px">Stint = current stint; it resets when a player sits and at halftime. TO/Break = real timeout and quarter-break minutes on the floor during that stint.</div>' +
       '<div style="overflow-x:auto">' +
-      '<table><thead><tr><th>Player</th><th>Total</th><th>Stint</th><th>#</th><th>TO/Break</th><th>Longest</th></tr></thead>' +
+      '<table><thead><tr><th>No</th><th>Player</th><th>Total</th><th>Stint</th><th>Stints</th><th>TO/Break</th><th>Longest</th></tr></thead>' +
       '<tbody>' + trs + '</tbody></table></div></div>';
   }
 
@@ -1306,6 +1420,7 @@
     if(action === "undo"){ undo(); return; }
     if(action === "show-panel"){ ui.panel = ui.panel === id ? "court" : id; render(); return; }
     if(action === "feed-refresh"){ pollFeed(true); return; }
+    if(action === "toggle-relay"){ readFeedInputs(); ui.showRelay = !ui.showRelay; render(); return; }
     if(action === "feed-find"){ readFeedInputs(); findNextGame(); return; }
     if(action === "feed-start"){
       readFeedInputs();
@@ -1332,7 +1447,8 @@
     if(e.target && (e.target.id === "feedKey" || e.target.id === "relayUrl")){
       var btn = app.querySelector('[data-action="feed-start"]');
       var k = parseGameKey((document.getElementById("feedKey")||{}).value);
-      var rv = String((document.getElementById("relayUrl")||{}).value || "").trim();
+      var rEl = document.getElementById("relayUrl");
+      var rv = rEl ? String(rEl.value || "").trim() : relayBase();
       if(btn){ btn.disabled = !(k && rv); btn.textContent = k ? "Start live feed game " + k : "Start live feed game"; }
     }
   });
@@ -1341,7 +1457,7 @@
   });
 
   // Hooks for the automated checks in test/ (no effect on the app).
-  window.__ptt = { buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments,
+  window.__ptt = { buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments, displayStints:displayStints,
                    generateExportText:generateExportText, parseGameKey:parseGameKey, feedStatus:feedStatus };
 
   window.__pendingFive = [];
