@@ -198,6 +198,67 @@
   .seg{display:flex; gap:4px;}
   .seg button{padding:13px 11px; font-weight:800; font-size:.95rem;}
   .seg button.active{background:var(--accent);}
+  /* ---- Feed game court view: fills the iPad, read from the floor ---- */
+  body:has(.feed-live){padding-bottom:0;}
+  #app:has(.feed-live){padding:6px 6px 4px;}
+  .feed-live{display:flex; flex-direction:column; min-height:calc(100vh - 10px); min-height:calc(100dvh - 10px);}
+  .feed-live > .floor{flex:1 1 auto; display:flex; flex-direction:column; min-height:0;}
+  .feed-live .section-label{margin:8px 2px 5px;}
+  .feed-live .court-strip{flex:1 1 auto; gap:6px; align-items:stretch; min-height:0;}
+  .feed-live .court-tile{display:flex; flex-direction:column; justify-content:space-between; gap:4px;
+    container-type:inline-size; padding:8px 10px 10px; min-height:300px;}
+  .feed-live .court-tile .who .no{font-size:22cqi;}
+  .feed-live .court-tile .who .nm{font-size:12.5cqi;}
+  .feed-live .court-tile .who .nm.long{font-size:10cqi;}
+  .feed-live .lbl{font-size:max(.72rem, 6.5cqi);}
+  .feed-live .court-tile .stint{font-size:35cqi; margin-top:0;}
+  .feed-live .bar-track{height:13cqi; margin-top:0;}
+  /* Fouls get their own row at the same size as the stint time. */
+  .feed-live .frow{display:flex; align-items:center; gap:8px;}
+  .out-tag{font-weight:900; font-size:.95rem; line-height:1.05; color:#f1f5f9; letter-spacing:.04em;}
+  .feed-live .brow .out-tag{margin-left:auto;}
+  .feed-live .frow .fbox{font-size:35cqi;}
+  .feed-live .court-tile .tot{margin-top:0;}
+  .feed-live .court-tile .tot .t{font-size:16cqi;}
+  .feed-live .player-grid{grid-template-columns:repeat(var(--cols, 4), 1fr); gap:6px;}
+  .feed-live .pcard.bench{container-type:inline-size; padding:8px 12px 10px;}
+  .feed-live .pcard .who .no{font-size:13cqi;}
+  .feed-live .pcard .who .nm{font-size:9cqi;}
+  .feed-live .pcard .who .nm.long{font-size:7.5cqi;}
+  .feed-live .brow{display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px;}
+  .feed-live .brow .t{font-variant-numeric:tabular-nums; font-weight:800; line-height:1; font-size:17cqi;}
+  .feed-live .brow .fbox{font-size:14cqi;}
+
+  /* Foul box and the tile colour that stays after the flash. */
+  .fbox{display:inline-flex; align-items:center; justify-content:center; border-radius:.16em; padding:.06em .2em;
+    font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.01em; min-width:1.9em;}
+  .fbox.f0{visibility:hidden;}
+  .fbox.f1{background:#334155; color:#e2e8f0;}
+  .fbox.f2{background:#f59e0b; color:#111827;}
+  .fbox.f3{background:#f97316; color:#111827;}
+  .fbox.f4{background:#ef4444; color:#fff;}
+  .fbox.f5{background:#e5e7eb; color:#111827;}
+  td .fbox{font-size:1.05rem;}
+  .court-tile.ft3, .pcard.ft3{border-color:#f97316; border-width:3px;}
+  .court-tile.ft4, .pcard.ft4{border-color:#ef4444; border-width:4px; background:#3b1212;}
+  .court-tile.ft5, .pcard.ft5{border-color:#6b7280; background:#1f2937; opacity:.75;}
+
+  /* The 5-second flash over the player area. */
+  #foulFlash{position:fixed; left:0; right:0; bottom:0; z-index:100; display:grid; gap:6px; padding:0 6px 6px;
+    background:var(--bg); cursor:pointer;}
+  .flash-panel{container-type:size; border-radius:18px; display:flex; align-items:center; justify-content:center;
+    text-align:center; animation:flashPulse .5s ease-in-out infinite alternate; border:6px solid rgba(255,255,255,.85);}
+  .flash-panel.fl2{background:#f59e0b; color:#111827;}
+  .flash-panel.fl3{background:#f97316; color:#111827;}
+  .flash-panel.fl4, .flash-panel.fl5{background:#dc2626; color:#fff;}
+  .flash-who{display:flex; align-items:baseline; justify-content:center; gap:.3em; font-weight:900; line-height:1;}
+  .flash-no{font-size:min(30cqh, 24cqw);}
+  .flash-nm{font-size:min(16cqh, 12cqw); text-transform:uppercase; margin-left:.35em;}
+  .flash-f{font-size:min(30cqh, 20cqw); font-weight:900; line-height:1; margin-top:.15em;}
+  .flash-out{font-size:min(11cqh, 8cqw); font-weight:900; margin-top:.2em; letter-spacing:.04em;}
+  .flash-hint{position:absolute; right:14px; bottom:10px; font-size:.85rem; font-weight:700; color:rgba(0,0,0,.55);}
+  @keyframes flashPulse{from{filter:brightness(1); transform:scale(1);} to{filter:brightness(1.25); transform:scale(1.015);}}
+
   .foot-links{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px;}
   .waiting-note{padding:18px; text-align:center; color:var(--sub); border:2px dashed var(--border); border-radius:12px; width:100%;}
 
@@ -413,7 +474,8 @@
       return {
         playerId: pid, totalSec: totalSec, currentStintSec: currentStintSec,
         stintCount: stints.length, longestSec: longest, breakSec: breakSec,
-        onCourt: g.onCourt.indexOf(pid) !== -1
+        onCourt: g.onCourt.indexOf(pid) !== -1,
+        fouls: (g.fouls && g.fouls[pid]) || 0
       };
     });
   }
@@ -467,6 +529,14 @@
     return String(s || "").toLowerCase().replace(/(^|[\s\-])([a-z])/g, function(_, a, b){ return a + b.toUpperCase(); });
   }
 
+  // 22 personal, 23 offensive, 9x technical / unsportsmanlike. 15 is a foul
+  // *drawn* (not committed); coach and bench technicals carry no player.
+  function isPlayerFoul(e){
+    var code = e.ActionCD1, text = String(e.PlayText || "");
+    if(code === 15 || /ドローン/.test(text)) return false;
+    return code === 22 || code === 23 || /ファウル/.test(text);
+  }
+
   function buildGameFromFeed(data, teamId){
     var G = data.Game || {};
     teamId = String(teamId);
@@ -490,7 +560,7 @@
       settings:{ quarterLengthSec:600, numQuarters:4 },
       period:1, periodStartElapsed:0, elapsedGameSec:0, running:false,
       onCourt:[], bench:[], stints:[], breaks:[], activeBreak:null, finished:false,
-      roster: roster, lineups:{}, gameOver:false, clockText:"10:00", hasPlays:false,
+      roster: roster, lineups:{}, fouls:{}, gameOver:false, clockText:"10:00", hasPlays:false,
       teams:{ us: knownClub(teamId) || titleCase(G[side + "TeamNameE"]),
               them: knownClub(G[opp + "TeamID"]) || titleCase(G[opp + "TeamNameE"]),
               usShort: G[side + "TeamShortNameE"] || "", themShort: G[opp + "TeamShortNameE"] || "" },
@@ -535,6 +605,12 @@
       }
 
       var ours = String(e.TeamID) === teamId;
+      // Fouls, counted the way the referees do for fouling out: personal,
+      // offensive, technical and unsportsmanlike all count.
+      if(ours && e.PlayerID1 && isPlayerFoul(e)){
+        var fpid = "f" + e.PlayerID1;
+        g.fouls[fpid] = (g.fouls[fpid] || 0) + 1;
+      }
       var code = e.ActionCD1;
       if(code === EV.PLAYER_IN && ours && e.PlayerID1){
         var pin = "f" + e.PlayerID1;
@@ -659,6 +735,7 @@
     feedPolling = true;
     var url = base + "/feed?key=" + encodeURIComponent(g.feed.key) +
       (g.feed.lastId && !force ? "&since=" + encodeURIComponent(g.feed.lastId) : "");
+    var alerts = [];
     fetchJson(url, 15000).then(function(res){
       if(state.currentGame !== g) return;
       var f = g.feed, d = res.body;
@@ -671,6 +748,7 @@
       var built = buildGameFromFeed(d, g.feedTeamId);
       if(built.error){ f.error = built.error; return; }
       f.waiting = false;
+      alerts = foulAlerts(g, built, f, Date.now());
       var newId = res.feedId || String(Date.now());
       if(newId !== f.lastId){ f.lastId = newId; f.lastChangeAt = Date.now(); }
       f.final = built.gameOver && built.recordFixed;
@@ -685,7 +763,51 @@
       feedPolling = false;
       saveState();
       if(state.view === "live" || state.view === "summary") render();
+      if(alerts.length && state.view === "live") showFoulFlash(alerts);
     });
+  }
+
+  // Players on the floor whose foul count just went up to 2 or more. Not on
+  // the first data of a game, and not when catching up after the app was
+  // closed for a while (that would flash fouls from long ago).
+  var FLASH_MAX_GAP_MS = 3 * 60 * 1000;
+  function foulAlerts(prev, next, feed, now){
+    if(!prev || !prev.hasPlays || !prev.fouls || !next.fouls) return [];
+    if(feed && feed.lastChangeAt && now - feed.lastChangeAt > FLASH_MAX_GAP_MS) return [];
+    return next.onCourt.map(function(pid){
+      return { pid: pid, fouls: next.fouls[pid] || 0, before: prev.fouls[pid] || 0 };
+    }).filter(function(a){ return a.fouls >= 2 && a.fouls > a.before; })
+      .sort(function(a, b){ return b.fouls - a.fouls; });
+  }
+
+  // The 5-second foul flash. It lives outside #app so the every-half-second
+  // re-render doesn't restart its animation. Tap anywhere on it to close.
+  var flashTimer = null;
+  function hideFoulFlash(){
+    var el = document.getElementById("foulFlash");
+    if(el) el.remove();
+    if(flashTimer){ clearTimeout(flashTimer); flashTimer = null; }
+  }
+  function showFoulFlash(alerts){
+    hideFoulFlash();
+    var strip = document.querySelector(".topstrip");
+    var top = strip ? Math.round(strip.getBoundingClientRect().bottom) + 6 : 6;
+    var el = document.createElement("div");
+    el.id = "foulFlash";
+    el.style.top = top + "px";
+    el.style.gridTemplateColumns = "repeat(" + alerts.length + ", 1fr)";
+    el.innerHTML = alerts.map(function(a){
+      var p = getPlayer(a.pid), n = Math.min(a.fouls, 5);
+      return '<div class="flash-panel fl' + n + '"><div class="flash-in">' +
+        '<div class="flash-who"><span class="flash-no">' + escapeHtml(p.number) + '</span>' +
+        '<span class="flash-nm">' + escapeHtml(lastName(p.name)) + '</span></div>' +
+        '<div class="flash-f">' + a.fouls + ' FOULS</div>' +
+        (a.fouls >= 5 ? '<div class="flash-out">FOULED OUT</div>' : '') +
+      '</div></div>';
+    }).join("") + '<div class="flash-hint">Tap to close</div>';
+    el.addEventListener("click", hideFoulFlash);
+    document.body.appendChild(el);
+    flashTimer = setTimeout(hideFoulFlash, 5000);
   }
   setInterval(function(){ pollFeed(false); }, FEED_POLL_MS);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) pollFeed(false); });
@@ -697,7 +819,7 @@
       settings:{ quarterLengthSec:600, numQuarters:4 },
       period:1, periodStartElapsed:0, elapsedGameSec:0, running:false,
       onCourt:[], bench:[], stints:[], breaks:[], activeBreak:null, finished:false,
-      roster:[], lineups:{}, gameOver:false, clockText:"10:00", hasPlays:false,
+      roster:[], lineups:{}, fouls:{}, gameOver:false, clockText:"10:00", hasPlays:false,
       teams:{ us: clubName(teamId), them:"", usShort:"", themShort:"" }, score:{ us:0, them:0 }
     };
     // Until the league's data arrives, name the opponent from the schedule lookup.
@@ -932,7 +1054,8 @@
     lines.push("");
     stats.forEach(function(s){
       lines.push("#" + s.player.number + " " + s.player.name + " — " + formatMMSS(s.totalSec) +
-        " played, longest stint " + formatMMSS(s.longestSec) + ", " + s.stintCount + " stint(s)");
+        " played, longest stint " + formatMMSS(s.longestSec) + ", " + s.stintCount + " stint(s)" +
+        (g.fouls ? ", " + s.fouls + " foul" + (s.fouls === 1 ? "" : "s") : ""));
     });
     if(g.mode === "feed"){
       var r = rankLineups(g);
@@ -1129,6 +1252,9 @@
     return out;
   }
 
+  // Bench in even rows: up to 4 in one row, otherwise two rows (5 across max).
+  function benchCols(n){ return n <= 4 ? Math.max(1, n) : Math.min(5, Math.ceil(n / 2)); }
+
   // The on-court tiles (stint, bar, total) and the bench (total only).
   // interactive = manual mode, where tapping a card subs the player in or out.
   function renderFloor(g, statsById, interactive, movedCls){
@@ -1142,10 +1268,21 @@
       return '<div class="who"><span class="no">' + escapeHtml(p.number) + '</span>' +
         '<span class="nm' + (names[pid].length >= 10 ? " long" : "") + '">' + escapeHtml(names[pid]) + '</span></div>';
     }
+    // Foul box: nothing at 0, grey at 1, amber 2, orange 3, red 4, out at 5.
+    function foulLevel(n){ return Math.min(5, n || 0); }
+    function fbox(n){
+      return n > 0 ? '<span class="fbox f' + foulLevel(n) + '">' + n + 'F</span>' : '<span class="fbox f0"></span>';
+    }
     function benchCard(pid){
       var s = statsById[pid];
-      return '<' + tag + ' class="pcard bench' + (interactive ? "" : " static") + movedCls(pid,"down") + '"' +
-        (interactive ? ' data-action="move-in" data-id="' + pid + '"' : '') + '>' +
+      if(!interactive){
+        return '<div class="pcard bench static ft' + foulLevel(s.fouls) + '">' +
+          who(pid) +
+          '<div class="brow"><span class="t">' + formatMMSS(s.totalSec) + '</span>' +
+            (s.fouls >= 5 ? '<span class="out-tag">OUT</span>' : '') + fbox(s.fouls) + '</div>' +
+          '</div>';
+      }
+      return '<' + tag + ' class="pcard bench' + movedCls(pid,"down") + '" data-action="move-in" data-id="' + pid + '">' +
         who(pid) +
         '<div class="tot"><span class="t">' + formatMMSS(s.totalSec) + '</span><span class="lbl">total</span></div>' +
         '</' + tag + '>';
@@ -1173,8 +1310,18 @@
         }
         return '<div class="bar-mark ' + (seg.type === "timeout" ? "timeout" : "quarter") + '"></div>';
       }).join("");
-      return '<' + tag + ' class="court-tile' + (interactive ? "" : " static") + movedCls(c.pid,"up") + '"' +
-        (interactive ? ' data-action="move-out" data-id="' + c.pid + '"' : '') + '>' +
+      if(!interactive){
+        // Feed game: stint and fouls are the two headline numbers.
+        return '<div class="court-tile static ft' + foulLevel(s.fouls) + '">' +
+          who(c.pid) +
+          '<div><div class="lbl">Stint</div><div class="stint">' + formatMMSS(s.currentStintSec) + '</div></div>' +
+          '<div class="bar-track">' + bar + '</div>' +
+          '<div class="frow">' + fbox(s.fouls) + (s.fouls >= 5 ? '<span class="out-tag">FOULED<br>OUT</span>' : '') + '</div>' +
+          '<div class="tot"><span class="lbl">Total</span><span class="t">' + formatMMSS(s.totalSec) + '</span></div>' +
+        '</div>';
+      }
+      return '<' + tag + ' class="court-tile' + movedCls(c.pid,"up") + '"' +
+        ' data-action="move-out" data-id="' + c.pid + '">' +
         who(c.pid) +
         '<div class="lbl" style="margin-top:8px">Stint</div>' +
         '<div class="stint">' + formatMMSS(s.currentStintSec) + '</div>' +
@@ -1190,8 +1337,9 @@
     return '<div class="floor' + (interactive ? " compact" : "") + '">' +
       '<div class="section-label split"><span>On court (' + g.onCourt.length + '/5)' + (interactive ? ' — tap to sub out' : '') + '</span>' + legend + '</div>' +
       '<div class="court-strip">' + courtHtml + '</div>' +
-      '<div class="section-label">Bench' + (interactive ? ' — tap to sub in' : '') + '</div>' +
-      '<div class="player-grid">' + byJersey(g.bench).map(benchCard).join("") + '</div>' +
+      '<div class="section-label">Bench' + (interactive ? ' — tap to sub in' : ' — total minutes') + '</div>' +
+      '<div class="player-grid"' + (interactive ? '' : ' style="--cols:' + benchCols(g.bench.length) + '"') + '>' +
+        byJersey(g.bench).map(benchCard).join("") + '</div>' +
       '</div>';
   }
 
@@ -1281,6 +1429,7 @@
 
   function renderStatsTable(stats){
     var rows = stats.slice();
+    var hasFouls = !!(state.currentGame && state.currentGame.fouls);
     rows.sort(function(a,b){ return ui.sortMode==="asc" ? a.totalSec-b.totalSec : b.totalSec-a.totalSec; });
     var trs = rows.map(function(s){
       var p = getPlayer(s.playerId);
@@ -1288,6 +1437,7 @@
         '<td class="num jn">' + escapeHtml(p.number) + '</td>' +
         '<td class="pl">' + escapeHtml(p.name) + (s.onCourt ? '<span class="now-tag">ON</span>' : '') + '</td>' +
         '<td class="num big">' + formatMMSS(s.totalSec) + '</td>' +
+        (hasFouls ? '<td class="num">' + (s.fouls ? '<span class="fbox f' + Math.min(5, s.fouls) + '">' + s.fouls + 'F</span>' : '') + '</td>' : '') +
         '<td class="num">' + (s.onCourt?formatMMSS(s.currentStintSec):"—") + '</td>' +
         '<td class="num">' + s.stintCount + '</td>' +
         '<td class="num">' + (s.onCourt?formatMMSS(s.breakSec):"—") + '</td>' +
@@ -1301,7 +1451,7 @@
       '</div>' +
       '<div class="small" style="margin:2px 0 8px">Stint = current stint; it resets when a player sits and at halftime. TO/Break = real timeout and quarter-break minutes on the floor during that stint.</div>' +
       '<div style="overflow-x:auto">' +
-      '<table><thead><tr><th>No</th><th>Player</th><th>Total</th><th>Stint</th><th>Stints</th><th>TO/Break</th><th>Longest</th></tr></thead>' +
+      '<table><thead><tr><th>No</th><th>Player</th><th>Total</th>' + (hasFouls ? '<th>Fouls</th>' : '') + '<th>Stint</th><th>Stints</th><th>TO/Break</th><th>Longest</th></tr></thead>' +
       '<tbody>' + trs + '</tbody></table></div></div>';
   }
 
@@ -1457,7 +1607,7 @@
   });
 
   // Hooks for the automated checks in test/ (no effect on the app).
-  window.__ptt = { buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments, displayStints:displayStints,
+  window.__ptt = { buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments, displayStints:displayStints, foulAlerts:foulAlerts, showFoulFlash:showFoulFlash,
                    generateExportText:generateExportText, parseGameKey:parseGameKey, feedStatus:feedStatus };
 
   window.__pendingFive = [];
