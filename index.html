@@ -229,7 +229,7 @@
   .feed-live .brow .t{font-variant-numeric:tabular-nums; font-weight:800; line-height:1; font-size:17cqi;}
   .feed-live .brow .fbox{font-size:14cqi;}
 
-  /* Foul box and the tile colour that stays after the flash. */
+  /* Foul box: its colour shows the foul count. */
   .fbox{display:inline-flex; align-items:center; justify-content:center; border-radius:.16em; padding:.06em .2em;
     font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.01em; min-width:1.9em;}
   .fbox.f0{visibility:hidden;}
@@ -239,9 +239,7 @@
   .fbox.f4{background:#ef4444; color:#fff;}
   .fbox.f5{background:#e5e7eb; color:#111827;}
   td .fbox{font-size:1.05rem;}
-  .court-tile.ft3, .pcard.ft3{border-color:#f97316; border-width:3px;}
-  .court-tile.ft4, .pcard.ft4{border-color:#ef4444; border-width:4px; background:#3b1212;}
-  .court-tile.ft5, .pcard.ft5{border-color:#6b7280; background:#1f2937; opacity:.75;}
+  /* Only the foul box changes colour; the tile itself stays as it is. */
 
   /* The 5-second flash over the player area. */
   #foulFlash{position:fixed; left:0; right:0; bottom:0; z-index:100; display:grid; gap:6px; padding:0 6px 6px;
