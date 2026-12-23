@@ -182,7 +182,7 @@
   .court-tile.static, .pcard.static{cursor:default;}
   .court-tile.static:active, .pcard.static:active{transform:none;}
   /* Feed game: one slim strip on top, the players get the full width. */
-  .topstrip{display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; background:var(--panel);
+  .topstrip{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; background:var(--panel);
     border:1px solid var(--border); border-radius:12px; padding:8px 10px;}
   .ts-clock{display:flex; align-items:baseline; gap:8px;}
   .ts-per{font-weight:800; font-size:1.3rem; color:var(--sub);}
@@ -196,7 +196,7 @@
   .topstrip .feed-pill{margin-top:0; flex:1 1 170px; padding:5px 8px; font-size:.95rem; cursor:pointer;}
   .topstrip .feed-pill:active{transform:scale(.98);}
   .seg{display:flex; gap:4px;}
-  .seg button{padding:13px 11px; font-weight:800; font-size:.95rem;}
+  .seg button{padding:13px 8px; font-weight:800; font-size:.92rem;}
   .seg button.active{background:var(--accent);}
   /* ---- Feed game court view: fills the iPad, read from the floor ---- */
   body:has(.feed-live){padding-bottom:0;}
@@ -278,6 +278,59 @@
     .lineup-split{grid-template-columns:1fr 1fr;}
   }
 
+  /* ---- Insights tab: read in ten seconds, always in the same places ---- */
+  .ins{flex:1 1 auto; display:flex; flex-direction:column; gap:6px; margin-top:6px; min-height:0;}
+  .ins-top{flex:1 1 auto; display:grid; grid-template-columns:1fr; gap:6px;}
+  .ins-bot{display:grid; grid-template-columns:1fr; gap:6px; min-height:200px;}
+  .ins-card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; min-width:0;}
+  .ins h3{margin:0 0 4px; font-size:.95rem; font-weight:800; color:var(--sub); display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+  .ins .flip{font-size:.82rem; font-weight:600;}
+  .ins .no{font-weight:900; font-size:1.6rem; font-variant-numeric:tabular-nums;}
+  .ins .nm{font-weight:700; font-size:1.1rem;}
+  .ins-card.them{container-type:inline-size;}
+  .ins table{table-layout:fixed; font-size:4cqi;}
+  .ins th:nth-child(1){width:25%;} .ins th:nth-child(2){width:19%;} .ins th:nth-child(3){width:15%;}
+  .ins th:nth-child(4){width:11.5%;} .ins th:nth-child(5){width:7.5%;} .ins th:nth-child(6){width:12%;}
+  .ins td .no{font-size:4.3cqi;} .ins td .nm{font-size:3cqi;} .ins td .nm.long{font-size:2.3cqi;}
+  .ins th{padding:2px 2px; text-align:right; text-transform:none; font-size:.85rem;}
+  .ins td{padding:1.2cqi 2px; text-align:right; vertical-align:middle; font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap;}
+  .ins td.who{display:table-cell; text-align:left; overflow:hidden; text-overflow:ellipsis;}
+  .ins td.st{font-size:6cqi; font-weight:900; line-height:1;}
+  .ins td.st.long{color:var(--selected);}
+  .ins td.mn{font-size:4.5cqi;}
+  .ins td .fbox{font-size:4.9cqi;}
+  .ins-calls{margin-top:auto; padding-top:4px;}
+  .ins-call{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 10px; margin-top:4px; font-size:1.35rem; line-height:1.2;}
+  .ins-call b{font-weight:900; color:var(--selected);}
+  .ins-call b::before{content:"→ ";}
+  .ins-call span{font-weight:700; font-size:1.1rem;}
+  .ins-bench{margin-top:6px; padding-top:6px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--sub); font-size:1rem;}
+  .ins-bench em{font-style:normal; font-weight:700;} .ins-bench b{color:var(--text);}
+  .ins-card.chart{cursor:pointer;}
+  .ins-court{flex:1 1 0; width:100%; min-height:260px;}
+  .ins-court .ln{fill:none; stroke:#3b4a66; stroke-width:.8;}
+  .ins-court .mk{fill:var(--court);}
+  .ins-court .ms{stroke:#8494ad; stroke-width:.7; fill:none;}
+  .ins-court .zt rect{fill:#0b1220; fill-opacity:.88;}
+  .ins-court .zt.best rect{stroke:var(--selected); stroke-width:.9;}
+  .ins-court text{text-anchor:middle; font-weight:800; fill:var(--text); font-variant-numeric:tabular-nums;}
+  .ins-court .zl{font-size:4.6px; fill:var(--sub);} .ins-court .zv{font-size:9.6px; font-weight:900;}
+  .ins-p, .ins-x{display:flex; align-items:baseline; gap:6px; padding:3px 0;}
+  .ins-p .nm{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ins-p .v{margin-left:auto; font-size:1.6rem; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .ins-p small{font-size:.95rem; font-weight:700; color:var(--sub); margin-left:8px;}
+  .fl-tag{font-size:.8rem; font-weight:800; color:var(--sub);} .fl-tag.on{color:#4ade80;}
+  .ins-x span{flex:1; font-weight:700; font-size:1.1rem;}
+  .ins-x b{font-size:1.6rem; font-weight:900; min-width:1.4em; text-align:center; font-variant-numeric:tabular-nums;}
+  .ins-x i{font-style:normal; color:var(--sub);} .ins-x.pick b{color:var(--selected);}
+  .ins-none{color:var(--sub); padding:10px 0;}
+  .ins + .foot-links{margin-top:4px;}
+  @media (max-width:1070px) and (min-width:820px){ .topstrip .feed-pill .sub{font-size:.7rem;} .topstrip .ts-score .pts, .topstrip .ts-time{font-size:1.9rem;} .ins-bot{min-height:185px;} }
+  @media (orientation:landscape) and (min-width:820px){
+    .ins-top{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
+    .ins-bot{grid-template-columns:repeat(3, minmax(0,1fr));}
+  }
+
   .footer-link{background:none; color:var(--sub); text-decoration:underline; font-size:.85rem; padding:6px;}
   pre.export{white-space:pre-wrap; background:var(--panel); border:1px solid var(--border); border-radius:10px;
     padding:10px; font-size:.82rem; overflow-x:auto;}
@@ -322,7 +375,7 @@
   var state = loadState();
   var historyStack = [];
   // panel: what the floor area shows — "court", "stats" (Coach View) or "lineups".
-  var ui = { panel:"court", sortMode:"asc", showSetClock:false, lastMoved:null,
+  var ui = { panel:"court", sortMode:"asc", chartSide:"us", showSetClock:false, lastMoved:null,
              feedKeyInput:"", feedFound:null, feedMsg:null, feedBusy:false, showRelay:false };
 
   function loadState(){
@@ -675,6 +728,145 @@
     return g;
   }
 
+  // ---------- Insights (feed games) ----------
+  // Quick bench reads built from the same snapshot: their five on the floor,
+  // both teams' shots by zone, who is scoring, who draws fouls, and extra-chance
+  // points. Facts always show; a suggested action only once there is enough
+  // to go on. Every limit sits here so it is easy to change.
+  var CALL = {
+    tiredSec: 360,              // their longest current stint, game clock
+    foulTrouble: [2, 2, 3, 4],  // fouls that count as trouble in Q1, Q2, Q3, Q4+
+    hotThrees: 3, hotThreePct: 0.5,
+    hotPts: 12, hotFgPct: 0.6,
+    minShots: 4, hotHandPps: 1.2,
+    zoneShots: 6, zonePps: 1.0,
+    extraGap: 6,
+    drawn: 3
+  };
+  var ZONES = ["rim", "paint", "mid", "corner", "three"];
+  // The feed's shot-zone codes: 1 at the rim, 2 rest of the paint, 3-7
+  // mid-range, 8 and 12 the corners, everything else above the break.
+  function shotZone(e){
+    var a = Number(e.AreaCD);
+    if(e.ActionCD1 <= 2) return (a === 8 || a === 12) ? "corner" : "three";
+    return a === 1 ? "rim" : a === 2 ? "paint" : (e.ActionCD1 === 4 || e.ActionCD1 === 6) ? "paint" : "mid";
+  }
+
+  function buildInsights(data, teamId, ourGame){
+    var G = data.Game || {};
+    teamId = String(teamId);
+    var oppId = String(String(G.HomeTeamID) === teamId ? G.AwayTeamID : G.HomeTeamID);
+    var games = { us: ourGame || buildGameFromFeed(data, teamId), them: buildGameFromFeed(data, oppId) };
+    if(games.us.error || games.them.error) return null;
+
+    function side(g){
+      var out = { players:{}, zones:{}, cornerL:{m:0,a:0}, cornerR:{m:0,a:0}, dots:[], extra:{second:0, fast:0, off:0} };
+      ZONES.forEach(function(z){ out.zones[z] = {m:0, a:0}; });
+      computeStats(g).forEach(function(s){
+        var p = g.roster.filter(function(r){ return r.id === s.playerId; })[0];
+        if(!p) return;
+        out.players[s.playerId] = { id:s.playerId, number:p.number, name:p.name, on:s.onCourt, stint:s.currentStintSec, total:s.totalSec,
+          fouls:s.fouls, pts:0, fgm:0, fga:0, tpm:0, tpa:0, ftm:0, fta:0, drawn:0 };
+      });
+      return out;
+    }
+    var R = { us:side(games.us), them:side(games.them), period:games.us.period };
+
+    (data.PlayByPlays || []).forEach(function(e){
+      var T = String(e.TeamID) === teamId ? R.us : String(e.TeamID) === oppId ? R.them : null;
+      if(!T) return;
+      var code = e.ActionCD1, text = String(e.PlayText || ""), p = T.players["f" + e.PlayerID1], pts = 0;
+      if(code >= 1 && code <= 6){
+        var made = code === 1 || code === 3 || code === 4, three = code <= 2, z = shotZone(e);
+        pts = made ? (three ? 3 : 2) : 0;
+        T.zones[z].a++; if(made) T.zones[z].m++;
+        if(p){ p.fga++; if(made) p.fgm++; if(three){ p.tpa++; if(made) p.tpm++; } }
+        if(e.X != null && e.Y != null){
+          // One half court, basket at the top, the way the league draws it.
+          var x = Number(e.X), y = Number(e.Y);
+          if(e.Side === "right"){ x = 100 - x; y = 100 - y; }
+          T.dots.push([Math.round(y * 15) / 10, Math.round(x * 28) / 10, made ? 1 : 0]);
+          if(z === "corner"){ var c = y < 50 ? T.cornerL : T.cornerR; c.a++; if(made) c.m++; }
+        }
+      } else if(code === 7 || code === 8){
+        pts = code === 7 ? 1 : 0;
+        if(p){ p.fta++; if(pts) p.ftm++; }
+      } else if((code === 15 || code === 16) && p){ p.drawn++; }  // 16: the foul on an and-one basket
+      if(pts){
+        if(p) p.pts += pts;
+        if(/セカンドチャンス/.test(text)) T.extra.second += pts;
+        if(/ファストブレイク/.test(text)) T.extra.fast += pts;
+        if(/オフターンオーバ/.test(text)) T.extra.off += pts;
+      }
+    });
+    R.shots = R.us.dots.length + R.them.dots.length;
+    R.calls = insightCalls(R);
+    return R;
+  }
+
+  function playerList(T){ return Object.keys(T.players).map(function(k){ return T.players[k]; }); }
+  function pointsPerShot(p){ return p.fga ? (2 * p.fgm + p.tpm) / p.fga : 0; }
+  function hotShooters(T){
+    return playerList(T).filter(function(p){ return p.fga >= CALL.minShots && p.fouls < 5; })
+      .sort(function(a, b){ return pointsPerShot(b) - pointsPerShot(a) || b.pts - a.pts; }).slice(0, 2);
+  }
+  function foulDrawers(T){
+    return playerList(T).filter(function(p){ return p.drawn > 0 && p.fouls < 5; })
+      .sort(function(a, b){ return b.drawn - a.drawn || b.fta - a.fta; }).slice(0, 2);
+  }
+  function troubleLevel(period){ return CALL.foulTrouble[Math.min(period, 4) - 1] || 4; }
+  function first(list, better){ return list.slice().sort(better)[0] || null; }
+
+  function insightCalls(R){
+    var out = { them:[], zoneUs:null, zoneThem:null, hot:null, drawn:null, extra:null };
+    var them = playerList(R.them).filter(function(p){ return p.fouls < 5; });
+    var floor = them.filter(function(p){ return p.on; });
+    function onBench(p){ return p.on ? "" : " · on the bench"; }
+
+    var tired = first(floor.filter(function(p){ return p.stint >= CALL.tiredSec; }), function(a, b){ return b.stint - a.stint; });
+    if(tired) out.them.push({ kind:"tired", id:tired.id, act:"Go at #" + tired.number, why:formatMMSS(tired.stint) + " without a rest" });
+
+    var trouble = first(floor.filter(function(p){ return p.fouls >= troubleLevel(R.period); }), function(a, b){ return b.fouls - a.fouls || b.total - a.total; });
+    if(trouble) out.them.push({ kind:"fouls", id:trouble.id, act:"Attack #" + trouble.number, why:trouble.fouls + " fouls" });
+
+    function onFirst(a, b){ return (b.on ? 1 : 0) - (a.on ? 1 : 0); }
+    var shooter = first(them.filter(function(p){ return p.tpm >= CALL.hotThrees && p.tpm / p.tpa >= CALL.hotThreePct; }),
+      function(a, b){ return onFirst(a, b) || b.tpm - a.tpm; });
+    var scorer = first(them.filter(function(p){ return p.pts >= CALL.hotPts && p.fga >= CALL.minShots && p.fgm / p.fga >= CALL.hotFgPct; }),
+      function(a, b){ return onFirst(a, b) || b.pts - a.pts; });
+    if(shooter) out.them.push({ kind:"three", id:shooter.id, act:"Deny #" + shooter.number + " the three", why:shooter.tpm + "/" + shooter.tpa + onBench(shooter) });
+    else if(scorer) out.them.push({ kind:"scorer", id:scorer.id, act:"Stop #" + scorer.number, why:scorer.pts + " pts on " + scorer.fgm + "/" + scorer.fga + onBench(scorer) });
+
+    function bestZone(T){
+      var worth = { rim:2, paint:2, mid:2, corner:3, three:3 };
+      return first(ZONES.filter(function(z){ var q = T.zones[z]; return q.a >= CALL.zoneShots && worth[z] * q.m / q.a >= CALL.zonePps; }),
+        function(a, b){ return worth[b] * T.zones[b].m / T.zones[b].a - worth[a] * T.zones[a].m / T.zones[a].a; });
+    }
+    var ZTXT = { rim:["Keep getting to the rim", "Protect the rim", "rim"], paint:["Keep going inside", "Close the paint", "paint"],
+      mid:["Keep taking the mid-range", "Contest the mid-range", "mid-range"], corner:["Keep finding the corners", "Take away the corners", "corner threes"],
+      three:["Keep shooting the three", "Run them off the three", "threes up top"] };
+    var zu = bestZone(R.us), zt = bestZone(R.them);
+    if(zu) out.zoneUs = { zone:zu, act:ZTXT[zu][0], why:ZTXT[zu][2] + " " + R.us.zones[zu].m + "/" + R.us.zones[zu].a };
+    if(zt) out.zoneThem = { zone:zt, act:ZTXT[zt][1], why:ZTXT[zt][2] + " " + R.them.zones[zt].m + "/" + R.them.zones[zt].a };
+
+    var hot = hotShooters(R.us)[0];
+    if(hot && pointsPerShot(hot) > CALL.hotHandPps){
+      var fromThree = hot.tpm >= 3 && hot.tpm / hot.tpa >= 0.5;
+      out.hot = { id:hot.id, act:"Get #" + hot.number + " shots",
+        why:(fromThree ? hot.tpm + "/" + hot.tpa + " from three" : hot.fgm + "/" + hot.fga + " shooting") + onBench(hot) };
+    }
+
+    var dr = foulDrawers(R.us)[0];
+    if(dr && dr.drawn >= CALL.drawn) out.drawn = { id:dr.id, act:"Keep attacking with #" + dr.number, why:"drawn " + dr.drawn + onBench(dr) };
+
+    var ETXT = { second:["Keep crashing", "Box out", "second chance"], fast:["Keep running", "Get back", "fast break"],
+      off:["Keep the pressure on", "Take care of the ball", "off turnovers"] };
+    var gap = first(["second", "fast", "off"].map(function(k){ return { k:k, d:R.us.extra[k] - R.them.extra[k] }; })
+      .filter(function(q){ return Math.abs(q.d) >= CALL.extraGap; }), function(a, b){ return Math.abs(b.d) - Math.abs(a.d); });
+    if(gap) out.extra = { key:gap.k, act:ETXT[gap.k][gap.d > 0 ? 0 : 1], why:ETXT[gap.k][2] + " " + R.us.extra[gap.k] + "–" + R.them.extra[gap.k] };
+    return out;
+  }
+
   // Lineups with time or points, best/worst by plus-minus. Ties go to the
   // lineup that has played more. With fewer than six lineups the lists split
   // them instead of showing the same five twice.
@@ -732,7 +924,8 @@
     if(!base){ g.feed.error = "no relay address set"; render(); return; }
     feedPolling = true;
     var url = base + "/feed?key=" + encodeURIComponent(g.feed.key) +
-      (g.feed.lastId && !force ? "&since=" + encodeURIComponent(g.feed.lastId) : "");
+      // A game saved by an older version has no insights yet: get the full data once.
+      (g.feed.lastId && !force && g.insights !== undefined ? "&since=" + encodeURIComponent(g.feed.lastId) : "");
     var alerts = [];
     fetchJson(url, 15000).then(function(res){
       if(state.currentGame !== g) return;
@@ -750,6 +943,9 @@
       var newId = res.feedId || String(Date.now());
       if(newId !== f.lastId){ f.lastId = newId; f.lastChangeAt = Date.now(); }
       f.final = built.gameOver && built.recordFixed;
+      // Extra to the minutes: if this ever fails, everything else carries on.
+      try { built.insights = buildInsights(d, g.feedTeamId, built); }
+      catch(err){ built.insights = null; if(window.console) console.warn("insights skipped", err); }
       built.feed = f;
       built.finished = g.finished;
       state.currentGame = built;
@@ -1240,11 +1436,12 @@
     });
   }
   // Last names on the tiles; a first initial only where two players share one.
-  function tileNames(ids){
+  function tileNames(ids, byId){
     var count = {}, out = {};
-    ids.forEach(function(id){ var l = lastName(getPlayer(id).name).toLowerCase(); count[l] = (count[l] || 0) + 1; });
+    var nameOf = byId ? function(id){ return byId[id].name; } : function(id){ return getPlayer(id).name; };
+    ids.forEach(function(id){ var l = lastName(nameOf(id)).toLowerCase(); count[l] = (count[l] || 0) + 1; });
     ids.forEach(function(id){
-      var n = String(getPlayer(id).name).trim(), l = lastName(n);
+      var n = String(nameOf(id)).trim(), l = lastName(n);
       out[id] = count[l.toLowerCase()] > 1 && n.indexOf(" ") !== -1 ? n.charAt(0) + ". " + l : l;
     });
     return out;
@@ -1252,6 +1449,12 @@
 
   // Bench in even rows: up to 4 in one row, otherwise two rows (5 across max).
   function benchCols(n){ return n <= 4 ? Math.max(1, n) : Math.min(5, Math.ceil(n / 2)); }
+
+  // Foul box: nothing at 0, grey at 1, amber 2, orange 3, red 4, out at 5.
+  function foulLevel(n){ return Math.min(5, n || 0); }
+  function fbox(n){
+    return n > 0 ? '<span class="fbox f' + foulLevel(n) + '">' + n + 'F</span>' : '<span class="fbox f0"></span>';
+  }
 
   // The on-court tiles (stint, bar, total) and the bench (total only).
   // interactive = manual mode, where tapping a card subs the player in or out.
@@ -1265,11 +1468,6 @@
       var p = getPlayer(pid);
       return '<div class="who"><span class="no">' + escapeHtml(p.number) + '</span>' +
         '<span class="nm' + (names[pid].length >= 10 ? " long" : "") + '">' + escapeHtml(names[pid]) + '</span></div>';
-    }
-    // Foul box: nothing at 0, grey at 1, amber 2, orange 3, red 4, out at 5.
-    function foulLevel(n){ return Math.min(5, n || 0); }
-    function fbox(n){
-      return n > 0 ? '<span class="fbox f' + foulLevel(n) + '">' + n + 'F</span>' : '<span class="fbox f0"></span>';
     }
     function benchCard(pid){
       var s = statsById[pid];
@@ -1366,12 +1564,13 @@
       '<div class="feed-pill ' + st.cls + '" data-action="feed-refresh" role="button" title="Tap to refresh now">' +
         escapeHtml(st.text) + (toWho ? ' · ' + toWho.toUpperCase() : '') +
         '<span class="sub">' + escapeHtml(st.sub) + ' ↻</span></div>' +
-      '<div class="seg">' + tab("court", "Court") + tab("stats", "Coach View") + tab("lineups", "Lineups +/-") + '</div>' +
+      '<div class="seg">' + tab("court", "Court") + tab("stats", "Coach View") + tab("lineups", "Lineups") + tab("insights", "Insights") + '</div>' +
     '</div>';
 
     var floor;
     if(ui.panel === "stats") floor = '<div class="floor" style="margin-top:10px">' + renderStatsTable(stats) + '</div>';
     else if(ui.panel === "lineups") floor = '<div class="floor" style="margin-top:10px">' + renderLineups(g) + '</div>';
+    else if(ui.panel === "insights") floor = renderInsights(g);
     else floor = renderFloor(g, statsById, false);
 
     var foot = '<div class="foot-links">' +
@@ -1423,6 +1622,97 @@
         '<div style="overflow-x:auto"><table><thead><tr><th>Lineup</th><th>Min</th><th>+/-</th></tr></thead>' +
         '<tbody>' + trs + '</tbody></table></div>' +
       '</div>';
+  }
+
+  // ---------- Insights tab ----------
+  function callLine(c){
+    return c ? '<div class="ins-call"><b>' + escapeHtml(c.act) + '</b><span>' + escapeHtml(c.why) + '</span></div>' : '';
+  }
+
+  // Half court, basket at the top, 1 unit = 10 cm (150 across).
+  function shotChartSvg(T, best){
+    var q = T.zones, H = 116;
+    function tag(x, y, label, v, z, w){
+      // A corner nobody has shot from is never the highlighted one.
+      return '<g class="zt' + (best === z && v.a ? " best" : "") + '"><rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="3"/>' +
+        '<text class="zl" x="' + x + '" y="' + (y - 3.2) + '">' + label + '</text>' +
+        '<text class="zv" x="' + x + '" y="' + (y + 6.8) + '">' + v.m + '/' + v.a + '</text></g>';
+    }
+    var dots = T.dots.map(function(d){
+      var y = Math.min(d[1], H - 3);
+      return d[2] ? '<circle class="mk" cx="' + d[0] + '" cy="' + y + '" r="1.7"/>'
+                  : '<path class="ms" d="M' + (d[0] - 1.4) + ' ' + (y - 1.4) + 'l2.8 2.8m0 -2.8l-2.8 2.8"/>';
+    }).join("");
+    return '<svg class="ins-court" viewBox="0 0 150 ' + H + '" preserveAspectRatio="xMidYMid meet" role="img">' +
+      '<g class="ln"><rect x=".5" y=".5" width="149" height="' + (H - 1) + '"/>' +
+        '<rect x="50.5" y=".5" width="49" height="57.5"/><path d="M57 58a18 18 0 0 0 36 0"/>' +
+        '<path d="M9 .5V29.9A67.5 67.5 0 0 0 141 29.9V.5"/><path d="M66 12h18"/><circle cx="75" cy="15.75" r="2.3"/></g>' +
+      dots +
+      // Rim and paint numbers sit beside the lane so the shots in it stay visible.
+      tag(32.5, 40, "RIM", q.rim, "rim", 32) + tag(117.5, 40, "PAINT", q.paint, "paint", 32) +
+      tag(75, 68, "MID", q.mid, "mid", 32) + tag(75, 100, "THREE", q.three, "three", 34) +
+      tag(17, 14, "CORNER", T.cornerL, "corner", 31) + tag(133, 14, "CORNER", T.cornerR, "corner", 31) +
+    '</svg>';
+  }
+
+  function renderInsights(g){
+    var R = g.insights;
+    if(!R || (!R.shots && !playerList(R.them).some(function(p){ return p.on; }))){
+      return '<div class="ins"><div class="waiting-note">' +
+        (R === null ? "Insights can’t be read from the league’s data right now. Minutes and fouls are not affected."
+                    : "Insights appear once the league logs the first plays.") + '</div></div>';
+    }
+    var t = g.teams || {}, C = R.calls;
+    var them = playerList(R.them), us = playerList(R.us);
+    function num(p){ var n = parseInt(p.number, 10); return isNaN(n) ? 999 : n; }
+    function idsOf(l){ return l.map(function(p){ return p.id; }); }
+    var tn = tileNames(idsOf(them), R.them.players), un = tileNames(idsOf(us), R.us.players);
+    function who(p, names){ return '<span class="no">' + escapeHtml(p.number) + '</span> <span class="nm' + (names[p.id].length >= 10 ? " long" : "") + '">' + escapeHtml(names[p.id]) + '</span>'; }
+
+    var five = them.filter(function(p){ return p.on; }).sort(function(a, b){ return num(a) - num(b); });
+    var longest = Math.max.apply(null, five.map(function(p){ return p.stint; }).concat([0]));
+    var rows = five.map(function(p){
+      return '<tr><td class="who">' + who(p, tn) + '</td>' +
+        '<td class="st' + (longest > 0 && p.stint === longest ? " long" : "") + '">' + formatMMSS(p.stint) + '</td>' +
+        '<td class="mn">' + formatMMSS(p.total) + '</td><td class="fl">' + fbox(p.fouls) + '</td>' +
+        '<td class="pt">' + p.pts + '</td><td class="sh">' + p.fgm + '/' + p.fga + '</td><td class="sh">' + p.tpm + '/' + p.tpa + '</td></tr>';
+    }).join("");
+    // Worth knowing before they come back in: scorers and anyone in foul trouble.
+    var bench = them.filter(function(p){ return !p.on && p.fouls < 5 && (p.pts >= 8 || p.fouls >= troubleLevel(R.period)); })
+      .sort(function(a, b){ return b.pts - a.pts; }).slice(0, 3).map(function(p){
+        return '<span>#' + escapeHtml(p.number) + ' ' + escapeHtml(tn[p.id]) + ' <b>' + p.pts + ' pts' +
+          (p.fouls >= troubleLevel(R.period) ? ' · ' + p.fouls + 'F' : '') + '</b></span>';
+      }).join("");
+
+    var mine = ui.chartSide !== "them", T = mine ? R.us : R.them, zc = mine ? C.zoneUs : C.zoneThem;
+    var themName = t.themShort || t.them || "Them";
+    function floorTag(p){ return '<span class="fl-tag' + (p.on ? " on" : "") + '">' + (p.on ? "ON" : "bench") + '</span>'; }
+
+    var hotRows = hotShooters(R.us).map(function(p){
+      return '<div class="ins-p">' + who(p, un) + floorTag(p) + '<span class="v">' + p.fgm + '/' + p.fga + '<small>3P ' + p.tpm + '/' + p.tpa + '</small></span></div>';
+    }).join("") || '<div class="ins-none">Nobody has ' + CALL.minShots + ' shots yet.</div>';
+    var drawRows = foulDrawers(R.us).map(function(p){
+      return '<div class="ins-p">' + who(p, un) + floorTag(p) + '<span class="v">' + p.drawn + '<small>FT ' + p.ftm + '/' + p.fta + '</small></span></div>';
+    }).join("") || '<div class="ins-none">No fouls drawn yet.</div>';
+    function ex(label, k){
+      return '<div class="ins-x' + (C.extra && C.extra.key === k ? " pick" : "") + '"><span>' + label + '</span><b>' + R.us.extra[k] + '</b><i>–</i><b>' + R.them.extra[k] + '</b></div>';
+    }
+
+    return '<div class="ins">' +
+      '<div class="ins-top">' +
+        '<div class="ins-card them"><h3>' + escapeHtml(themName) + ' on the floor</h3>' +
+          (five.length ? '<table><thead><tr><th></th><th>Stint</th><th>Min</th><th>Fouls</th><th>Pts</th><th>FG</th><th>3P</th></tr></thead><tbody>' + rows + '</tbody></table>'
+                       : '<div class="ins-none">Their five appears when the league logs it.</div>') +
+          '<div class="ins-calls">' + C.them.map(callLine).join("") + '</div>' +
+          (bench ? '<div class="ins-bench"><em>Bench</em>' + bench + '</div>' : '') + '</div>' +
+        '<div class="ins-card chart" data-action="flip-chart" role="button"><h3>' + (mine ? "Our shots" : escapeHtml(themName) + " shots") +
+          '<span class="flip">tap for ' + (mine ? "theirs" : "ours") + '</span></h3>' + shotChartSvg(T, zc && zc.zone) + callLine(zc) + '</div>' +
+      '</div>' +
+      '<div class="ins-bot">' +
+        '<div class="ins-card"><h3>Hot hand</h3>' + hotRows + callLine(C.hot) + '</div>' +
+        '<div class="ins-card"><h3>Drawing fouls</h3>' + drawRows + callLine(C.drawn) + '</div>' +
+        '<div class="ins-card"><h3>Extra points<span class="flip">us – them</span></h3>' + ex("Second chance", "second") + ex("Fast break", "fast") + ex("Off turnovers", "off") + callLine(C.extra) + '</div>' +
+      '</div></div>';
   }
 
   function renderStatsTable(stats){
@@ -1567,6 +1857,7 @@
     if(action === "save-new-game"){ saveAndNewGame(); render(); return; }
     if(action === "undo"){ undo(); return; }
     if(action === "show-panel"){ ui.panel = ui.panel === id ? "court" : id; render(); return; }
+    if(action === "flip-chart"){ ui.chartSide = ui.chartSide === "us" ? "them" : "us"; render(); return; }
     if(action === "feed-refresh"){ pollFeed(true); return; }
     if(action === "toggle-relay"){ readFeedInputs(); ui.showRelay = !ui.showRelay; render(); return; }
     if(action === "feed-find"){ readFeedInputs(); findNextGame(); return; }
@@ -1605,7 +1896,7 @@
   });
 
   // Hooks for the automated checks in test/ (no effect on the app).
-  window.__ptt = { buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments, displayStints:displayStints, foulAlerts:foulAlerts, showFoulFlash:showFoulFlash,
+  window.__ptt = { buildInsights:buildInsights, insightCalls:insightCalls, renderInsights:renderInsights, buildGameFromFeed:buildGameFromFeed, computeStats:computeStats, rankLineups:rankLineups, computeStintSegments:computeStintSegments, displayStints:displayStints, foulAlerts:foulAlerts, showFoulFlash:showFoulFlash,
                    generateExportText:generateExportText, parseGameKey:parseGameKey, feedStatus:feedStatus };
 
   window.__pendingFive = [];
